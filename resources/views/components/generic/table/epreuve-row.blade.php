@@ -45,10 +45,10 @@
             <x-generic.btn.dropdown
                 :label="$status"
                 :items="[
-                    ['label' => 'En cours'],
-                    ['label' => 'À venir'],
-                    ['label' => 'Terminée'],
-                ]"
+                    ['label' => 'En cours','value' => 'ongoing',],
+                    ['label' => 'À venir','value' => 'upcoming',],
+                    ['label' => 'Terminée','value' => 'finished',],
+    ]"
             />
         </div>
     </div>
@@ -57,10 +57,10 @@
         <x-generic.btn.dropdown
             :label="$status"
             :items="[
-                ['label' => 'En cours'],
-                ['label' => 'À venir'],
-                ['label' => 'Terminée'],
-            ]"
+                    ['label' => 'En cours','value' => 'ongoing',],
+                    ['label' => 'À venir','value' => 'upcoming',],
+                    ['label' => 'Terminée','value' => 'finished',],
+    ]"
         />
     </div>
 
