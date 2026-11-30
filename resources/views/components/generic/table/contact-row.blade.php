@@ -6,7 +6,7 @@
     'image',
 ])
 
-<div class="relative flex items-center gap-4 p-5 mb-4 bg-white border border-neutral-200 rounded-2xl transition hover:border-neutral-300 hover:shadow-sm md:table-row md:p-0 md:mb-0 md:border-0 md:rounded-none md:shadow-none">
+<div class="relative flex items-center gap-4 p-5 mb-4 bg-white border border-neutral-200 rounded-2xl transition hover:border-neutral-300 hover:shadow-sm hover:bg-neutral-50 md:table-row md:p-0 md:mb-0 md:border-0 md:rounded-none md:shadow-none">
     <div class="shrink-0 md:table-cell md:px-6 md:py-4 md:border-b md:border-neutral-100 md:align-middle">
         <img class="w-14 h-14 rounded-full object-cover md:w-10 md:h-10 md:mx-auto" src="{{ asset('storage/cat1.jpg') }}" alt="Photo de {{ $firstname }} {{ $lastname }}">
     </div>

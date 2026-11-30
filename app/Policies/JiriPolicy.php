@@ -21,7 +21,7 @@ class JiriPolicy
      */
     public function view(User $user, Jiri $jiri): bool
     {
-        return false;
+        return $jiri->user_id === $user->id;
     }
 
     /**
@@ -29,7 +29,7 @@ class JiriPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $jiri->user_id === $user->id;
     }
 
     /**
@@ -37,7 +37,7 @@ class JiriPolicy
      */
     public function update(User $user, Jiri $jiri): bool
     {
-        return false;
+        return $jiri->user_id === $user->id;
     }
 
     /**
@@ -45,7 +45,7 @@ class JiriPolicy
      */
     public function delete(User $user, Jiri $jiri): bool
     {
-        return false;
+        return $jiri->user_id === $user->id;
     }
 
     /**
@@ -53,7 +53,7 @@ class JiriPolicy
      */
     public function restore(User $user, Jiri $jiri): bool
     {
-        return false;
+        return $jiri->user_id === $user->id;
     }
 
     /**
@@ -61,6 +61,6 @@ class JiriPolicy
      */
     public function forceDelete(User $user, Jiri $jiri): bool
     {
-        return false;
+        return $jiri->user_id === $user->id;
     }
 }

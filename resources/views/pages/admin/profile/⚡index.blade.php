@@ -17,8 +17,7 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
             <div class="flex justify-center mb-8 lg:mb-10">
                 <div class="relative">
                     <div class="flex h-28 w-28 items-center justify-center rounded-full bg-red-50 text-3xl font-semibold text-main-red sm:h-32 sm:w-32 lg:h-36 lg:w-36 lg:text-4xl">
-                        {{ strtoupper(substr(auth()->user()->firstname, 0, 1)) }}
-                        {{ strtoupper(substr(auth()->user()->lastname, 0, 1)) }}
+
                     </div>
                     <div class="absolute bottom-1 right-1 h-7 w-7 rounded-full border-4 border-white bg-red-200 lg:right-2 lg:h-8 lg:w-8"></div>
                 </div>
