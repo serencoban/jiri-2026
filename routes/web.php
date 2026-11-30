@@ -18,7 +18,6 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/epreuves/{jiri}/students/{student}/evaluators/{evaluator}', 'pages::admin.epreuves.students.show')->name('students.show.show');
     Route::livewire('/epreuves/{jiri}/evaluators/{evaluator}/students/{student}', 'pages::admin.epreuves.evaluators.show')->name('evaluators.show');
 
-
     Route::get('/evaluators', [EvaluatorController::class, 'index'])->name('evaluators');
 
     Route::get('/evaluators/show', [EvaluatorController::class, 'show'])->name('evaluators.show');
