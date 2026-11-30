@@ -20,7 +20,9 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
     #[Computed]
     public function contacts()
     {
-        return Contact::query()
+        return auth()
+            ->user()
+            ->contacts()
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
                     $query
