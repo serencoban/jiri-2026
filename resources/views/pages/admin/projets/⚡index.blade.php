@@ -20,7 +20,9 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
     #[Computed]
     public function projects()
     {
-        return Project::query()
+        return auth()
+            ->user()
+            ->projects()
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
                     $query

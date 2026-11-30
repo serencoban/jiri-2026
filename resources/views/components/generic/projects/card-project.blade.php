@@ -28,7 +28,7 @@
         </div>
     @endif
 
-    <div class="mt-auto">
+    <div>
         <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-medium">Tâches</span>
         </div>

@@ -6,12 +6,18 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['firstname', 'lastname', 'email', 'image',])]
+#[Fillable(['firstname', 'lastname', 'email', 'image','user_id'])]
 class Contact extends Model
 {
     use HasUuids, HasFactory;
+
+    public function users(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function jiris(): BelongsToMany
     {
