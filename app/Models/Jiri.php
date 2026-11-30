@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['name','date','begins_at','ends_at','status', 'user_id', 'slug'])]
-#[Table(incrementing:false)]
+
 class Jiri extends Model
 {
     use HasUuids, HasFactory;

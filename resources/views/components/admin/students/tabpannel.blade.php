@@ -1,5 +1,8 @@
 @props([
-    'title'
+    'title',
+    'jiri',
+    'student',
+    'evaluators',
 ])
 
 <div>
@@ -24,8 +27,20 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-        @for ($i = 0; $i < 10; $i++)
-            <x-admin.students.evaluated-card />
-        @endfor
+        @forelse ($evaluators as $evaluator)
+
+            <x-admin.students.evaluated-card
+                :evaluator="$evaluator"
+                :score="14"
+                :href="route('evaluators.show', [
+            'jiri' => $jiri,
+            'student' => $student,
+            'evaluator' => $evaluator,
+        ])"
+            />
+
+        @empty
+            <p>Aucun évaluateur.</p>
+        @endforelse
     </div>
 </div>

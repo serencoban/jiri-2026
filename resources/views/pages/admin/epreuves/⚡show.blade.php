@@ -11,7 +11,7 @@ new #[Layout('layouts::admin')] class extends Component {
     public Jiri $jiri;
     public string $studentSearch = '';
     public string $evaluatorSearch = '';
-    public string $projectSearch = '';
+    public string $assignmentSearch = '';
 
     public function mount(Jiri $jiri): void
     {
@@ -62,11 +62,11 @@ new #[Layout('layouts::admin')] class extends Component {
     {
         return $this->jiri
             ->projects()
-            ->when($this->projectSearch, function ($query) {
+            ->when($this->assignmentSearch, function ($query) {
                 $query->where(function ($query) {
                     $query
-                        ->where('name', 'like', '%' . $this->projectSearch . '%')
-                        ->orWhere('description', 'like', '%' . $this->projectSearch . '%');
+                        ->where('name', 'like', '%' . $this->assignmentSearch . '%')
+                        ->orWhere('description', 'like', '%' . $this->assignmentSearch . '%');
                 });
             })
             ->get();
@@ -109,13 +109,14 @@ new #[Layout('layouts::admin')] class extends Component {
         <livewire:modals.epreuves.students.add-student :jiri-id="$jiri->id" />
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
-            @forelse ($this->evaluated as $evaluated)
+            @forelse ($this->evaluated as $student)
                 <x-admin.students.card
-                    :id="$evaluated->id"
-                    image="cat2.jpg"
-                    :contact="$evaluated->firstname . ' ' . $evaluated->lastname"
+                    :id="$student->id"
+                    image="{{asset('storage/cat3.jpg')}}"
+                    :contact="$student->firstname . ' ' . $student->lastname"
                     seen_count="7"
                     seen_type="évaluateurs"
+                    :href="route('students.index', ['jiri' => $jiri, 'student' => $student])"
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
@@ -148,10 +149,11 @@ new #[Layout('layouts::admin')] class extends Component {
             @forelse ($this->evaluators as $evaluator)
                 <x-admin.students.card
                     :id="$evaluator->id"
-                    image="andrew.jpg"
+                    :image="$evaluator->image"
                     :contact="$evaluator->firstname . ' ' . $evaluator->lastname"
                     seen_count="7"
                     seen_type="élèves"
+                    :href="route('evaluators.index', ['jiri' => $jiri, 'evaluator' => $evaluator])"
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
@@ -165,17 +167,17 @@ new #[Layout('layouts::admin')] class extends Component {
         <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
             <div>
                 <div class="flex items-center gap-3">
-                    <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.projects_list') }}</h2>
+                    <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.assignment_list') }}</h2>
                     <div class="tooltip-ponderation">
                         <x-generic.projects.tooltip />
                     </div>
                 </div>
-                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} projet(s)</p>
+                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} devoir(s)</p>
             </div>
 
             <div class="flex items-center gap-3 md:w-auto">
                 <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="projectSearch" />
+                    <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="assignmentSearch" />
                 </div>
 
                 <button type="button" @click="$dispatch('open-add-project')" class="btn-main shrink-0">
@@ -192,7 +194,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun projet trouvé.
+                    Aucun devoir trouvé.
                 </div>
             @endforelse
         </div>

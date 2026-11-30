@@ -1,9 +1,28 @@
-<x-layouts.admin title="Les projets de Seren">
+<?php
+
+use App\Models\Contact;
+use App\Models\Jiri;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+new #[Layout('layouts::admin', ['title' => 'Evaluations de Seren'])] class extends Component {
+    public Jiri $jiri;
+    public Contact $student;
+
+    public function mount(Jiri $jiri, Contact $student): void
+    {
+        $this->jiri = $jiri;
+        $this->student = $student;
+    }
+};
+?>
+
+<div>
     <div class="pb-8">
         <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
                 <div class="flex items-center gap-3">
-                    <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }}</h1>
+                    <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }} {{ $evaluator->firstname }} {{ $evaluator->lastname }}</h1>
                     <div x-data>
                         <button type="button" @click="$dispatch('open-drawer', { form: 'evaluators.students.list' })" class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-neutral-100" aria-label="Changer d'élève">
                             <x-svg.up-down-arrow />
@@ -39,4 +58,4 @@
             </div>
         </div>
     </section>
-</x-layouts.admin>
+</div>
