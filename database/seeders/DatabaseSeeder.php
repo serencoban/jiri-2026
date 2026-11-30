@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\EnumsAttendanceRole;
+use App\Models\Assignment;
 use App\Models\Contact;
 use App\Models\Invitation;
 use App\Models\Jiri;
@@ -18,11 +19,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-//        $this->call([
-//            JiriSeeder::class,
-//            ContactSeeder::class,
-//            ProjectSeeder::class,
-//        ]);
+
+        //******************************* JIRIS *******************************************//
         $myriam = User::factory()->create([
             'firstname' => 'Myriam',
             'lastname' => 'Dupont',
@@ -63,42 +61,31 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $andrew = User::factory()->create([
-            'firstname' => 'Andrew',
-            'lastname' => 'Garfields',
-            'email' => 'a@g.com',
+        //******************************* CONTACTS *******************************************//
+
+        Contact::factory(10)->create();
+
+
+        //******************************* PROJETS *******************************************//
+
+        Project::create([
+            'user_id'=>$dominique->id,
+            'name' => 'Portfolio',
+            'description' => 'Projet Wordpress qui présente les travaux des étudiants',
+            'brief_url' => 'https://example.com/brief/portfolio',
         ]);
-
-
-        $contacts = Contact::factory(20)->create();
-
-        $myriamsJiri = $myriam->jiris()->first();
-        $domsJiri = $dominique->jiris()->first();
-
-        $myriamsJiri->contacts()->attach($contacts[1]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-        $myriamsJiri->contacts()->attach($contacts[2]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $myriamsJiri->contacts()->attach($contacts[3]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $myriamsJiri->contacts()->attach($contacts[4]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-        $myriamsJiri->contacts()->attach($contacts[5]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $myriamsJiri->contacts()->attach($contacts[11]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-        $myriamsJiri->contacts()->attach($contacts[12]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $myriamsJiri->contacts()->attach($contacts[13]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $myriamsJiri->contacts()->attach($contacts[14]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-        $myriamsJiri->contacts()->attach($contacts[15]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $domsJiri->contacts()->attach($contacts[6]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $domsJiri->contacts()->attach($contacts[7]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-        $domsJiri->contacts()->attach($contacts[8]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $domsJiri->contacts()->attach($contacts[9]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-        $domsJiri->contacts()->attach($contacts[10]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $domsJiri->contacts()->attach($contacts[16]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $domsJiri->contacts()->attach($contacts[17]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-        $domsJiri->contacts()->attach($contacts[18]->id, ['role' => EnumsAttendanceRole::Evaluator->value,]);
-        $domsJiri->contacts()->attach($contacts[19]->id, ['role' => EnumsAttendanceRole::Evaluated->value,]);
-
-
-        Project::factory(10)->create();
-        //Task::factory(6)->create();
-        Invitation::factory(2)->create();
+        Project::create([
+            'user_id'=>$dominique->id,
+            'name' => 'Cv',
+            'description' => 'Projet qui met l‘accent sur les compétences pour décortiquer le squelette d‘un site et le reconstruire',
+            'brief_url' => 'https://example.com/brief/portfolio',
+        ]);
+        Project::create([
+            'user_id'=>$myriam->id,
+            'name' => 'Le vieux moulin',
+            'description' => 'Projet client fait avec Wordpress',
+            'brief_url' => 'https://example.com/brief/portfolio',
+        ]);
     }
 
 }

@@ -15,7 +15,12 @@ class Contact extends Model
 
     public function jiris(): BelongsToMany
     {
-        return $this->belongsToMany(Jiri::class, 'attendances');
+        return $this->belongsToMany(Jiri::class, 'attendances','contact_id', 'jiri_id');
 
+    }
+
+    public function assignments(): BelongsToMany
+    {
+        return $this->belongsToMany(Assignment::class, 'implementations', 'contact_id', 'assignment_id');
     }
 }
