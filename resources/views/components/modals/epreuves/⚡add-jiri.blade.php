@@ -78,7 +78,6 @@ new class extends Component
                 });
             })
             ->orderBy('firstname')
-            ->limit(20)
             ->get();
     }
 
@@ -98,7 +97,6 @@ new class extends Component
                 });
             })
             ->orderBy('firstname')
-            ->limit(20)
             ->get();
     }
 
@@ -114,7 +112,6 @@ new class extends Component
                 });
             })
             ->orderBy('name')
-            ->limit(20)
             ->get();
     }
 
@@ -126,16 +123,12 @@ new class extends Component
             'beginsAt' => ['required'],
             'endsAt' => ['required', 'after:beginsAt'],
             'selectedEvaluators' => ['array'],
-            'selectedEvaluators.*' => ['exists:contacts,id'],
             'selectedStudents' => ['array'],
-            'selectedStudents.*' => ['exists:contacts,id'],
             'selectedProjects' => ['array'],
-            'selectedProjects.*' => ['exists:projects,id'],
         ]);
 
         DB::transaction(function () {
-            $baseSlug = Str::slug($this->name);
-            $slug = $baseSlug;
+            $slug = Str::slug($this->name);
             $number = 2;
 
             while (Jiri::where('slug', $slug)->exists()) {
@@ -294,8 +287,7 @@ new class extends Component
                     <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 p-3 transition hover:bg-light-white">
                         <input type="checkbox" wire:model.live="selectedEvaluators" value="{{ $contact->id }}" class="h-4 w-4 shrink-0">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-sm font-semibold text-main-red">
-                            {{ strtoupper(substr($contact->firstname, 0, 1)) }}
-                            {{ strtoupper(substr($contact->lastname, 0, 1)) }}
+
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="block font-medium">{{ $contact->firstname }} {{ $contact->lastname }}</span>
@@ -323,8 +315,7 @@ new class extends Component
                     <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 p-3 transition hover:bg-light-white">
                         <input type="checkbox" wire:model.live="selectedStudents" value="{{ $contact->id }}" class="h-4 w-4 shrink-0">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-sm font-semibold text-main-red">
-                            {{ strtoupper(substr($contact->firstname, 0, 1)) }}
-                            {{ strtoupper(substr($contact->lastname, 0, 1)) }}
+
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="block font-medium">{{ $contact->firstname }} {{ $contact->lastname }}</span>

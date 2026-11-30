@@ -8,7 +8,7 @@
     'status' => 'upcoming',
 ])
 
-<div class="relative flex flex-col gap-4 p-5 mb-4 bg-white border border-neutral-200 rounded-2xl cursor-pointer transition hover:border-neutral-300 hover:shadow-sm md:table-row md:p-0 md:mb-0 md:border-0 md:rounded-none md:shadow-none"
+<div class="relative flex flex-col gap-4 p-5 mb-4 bg-white border border-neutral-200 rounded-2xl cursor-pointer transition hover:border-neutral-300 hover:shadow-sm hover:bg-neutral-50 md:table-row md:p-0 md:mb-0 md:border-0 md:rounded-none md:shadow-none"
     x-data
     @click="window.location.href='{{ route('epreuves.show', $slug) }}'"
 >
