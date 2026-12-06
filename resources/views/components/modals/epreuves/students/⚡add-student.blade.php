@@ -36,7 +36,10 @@ new class extends Component {
     #[Computed]
     public function contacts()
     {
-        return Contact::query()
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
+
+        return auth()->user()->contacts()
+            ->whereNotIn('contacts.id', $jiri->contacts()->pluck('contacts.id'))
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
                     $query
@@ -45,33 +48,30 @@ new class extends Component {
                         ->orWhere('email', 'like', '%' . $this->search . '%');
                 });
             })
-            ->limit(10)
             ->get();
     }
 
 
     public function submit(): void
     {
-        if (empty($this->selectedContacts)) {
-            return;
-        }
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
-        $jiri = Jiri::findOrFail($this->jiriId);
+        $availableContacts = auth()->user()->contacts()
+            ->whereIn('contacts.id', $this->selectedContacts)
+            ->whereNotIn('contacts.id', $jiri->contacts()->pluck('contacts.id'))
+            ->get();
 
         $contacts = [];
 
-        foreach ($this->selectedContacts as $contactId) {
-            $contacts[$contactId] = [
+        foreach ($availableContacts as $contact) {
+            $contacts[$contact->id] = [
                 'role' => EnumsAttendanceRole::Evaluated->value,
             ];
         }
 
-        $jiri->contacts()->syncWithoutDetaching($contacts);
-
+        $jiri->contacts()->attach($contacts);
         $this->reset('search', 'selectedContacts');
-
         $this->open = false;
-
         $this->dispatch('contact-added');
     }
 };

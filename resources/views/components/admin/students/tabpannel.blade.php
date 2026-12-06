@@ -14,16 +14,6 @@
                 <span class="text-lg font-semibold text-main-red">14/20</span>
             </div>
         </div>
-
-        <div class="w-full sm:w-auto">
-            <x-generic.btn.dropdown
-                label="Trier par ordre"
-                :items="[
-                    ['label' => 'Croissant'],
-                    ['label' => 'Décroissant'],
-                ]"
-            />
-        </div>
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
