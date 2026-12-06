@@ -42,25 +42,17 @@
         </div>
 
         <div @click.stop>
-            <x-generic.btn.dropdown
-                :label="$status"
-                :items="[
-                    ['label' => 'En cours','value' => 'ongoing',],
-                    ['label' => 'À venir','value' => 'upcoming',],
-                    ['label' => 'Terminée','value' => 'finished',],
-    ]"
+            <x-generic.btn.status-dropdown
+                :status="$status"
+                :jiri-id="$id"
             />
         </div>
     </div>
 
     <div class="hidden md:table-cell md:px-6 md:py-4 md:text-center md:border-b md:border-neutral-100 md:align-middle" @click.stop>
-        <x-generic.btn.dropdown
-            :label="$status"
-            :items="[
-                    ['label' => 'En cours','value' => 'ongoing',],
-                    ['label' => 'À venir','value' => 'upcoming',],
-                    ['label' => 'Terminée','value' => 'finished',],
-    ]"
+        <x-generic.btn.status-dropdown
+            :status="$status"
+            :jiri-id="$id"
         />
     </div>
 

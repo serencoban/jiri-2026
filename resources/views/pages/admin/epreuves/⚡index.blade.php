@@ -5,6 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
+use App\Models\Jiri;
 
 new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Component
 {
@@ -33,6 +34,15 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
     public function refreshJiris(): void
     {
         $this->resetPage();
+    }
+
+    public function updateStatus(string $jiriId, string $status): void
+    {
+        $jiri = auth()->user()->jiris()->findOrFail($jiriId);
+
+        $jiri->update([
+            'status' => $status,
+        ]);
     }
 };
 
