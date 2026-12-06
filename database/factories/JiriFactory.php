@@ -26,7 +26,7 @@ class JiriFactory extends Factory
             'status' => fake()->randomElement([
                 'upcoming',
                 'ongoing',
-                'completed',
+                'finished',
             ]),
 
         ];
