@@ -10,7 +10,7 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
 {
     use WithPagination;
 
-    public string $search = '';
+    public string $projectSearch = '';
 
     public function updatedSearch(): void
     {
@@ -23,11 +23,11 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
         return auth()
             ->user()
             ->projects()
-            ->when($this->search, function ($query) {
+            ->when($this->projectSearch, function ($query) {
                 $query->where(function ($query) {
                     $query
-                        ->where('name', 'like', '%' . $this->search . '%')
-                        ->orWhere('description', 'like', '%' . $this->search . '%');
+                        ->where('name', 'like', '%' . $this->projectSearch . '%')
+                        ->orWhere('description', 'like', '%' . $this->projectSearch . '%');
                 });
             })
             ->paginate(6);
@@ -44,7 +44,11 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
         </div>
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div class="w-full md:max-w-md">
-                <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="search"/>
+                <x-generic.table.table-filter.search-input
+                    id="project-search"
+                    placeholder="Rechercher un projet..."
+                    wire:model.live.debounce.300ms="projectSearch"
+                />
             </div>
 
             <button type="button" @click="$dispatch('open-add-project')" class="btn-main shrink-0">{{ __('actions.add_project') }}</button>

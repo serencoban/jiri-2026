@@ -98,7 +98,11 @@ new #[Layout('layouts::admin')] class extends Component {
 
             <div class="flex items-center gap-3 md:w-auto">
                 <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="studentSearch" />
+                    <x-generic.table.table-filter.search-input
+                        id="student-search"
+                        placeholder="Rechercher un évalué..."
+                        wire:model.live.debounce.300ms="studentSearch"
+                    />
                 </div>
                 <button type="button" @click="$dispatch('open-add-student')" class="btn-main shrink-0">
                     <span class="sm:hidden">+</span>
@@ -135,7 +139,11 @@ new #[Layout('layouts::admin')] class extends Component {
 
             <div class="flex items-center gap-3 md:w-auto">
                 <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="evaluatorSearch" />
+                    <x-generic.table.table-filter.search-input
+                        id="evaluator-search"
+                        placeholder="Rechercher un évaluateur..."
+                        wire:model.live.debounce.300ms="evaluatorSearch"
+                    />
                 </div>
                 <button type="button" @click="$dispatch('open-add-evaluator')" class="btn-main shrink-0">
                     <span class="sm:hidden">+</span>
@@ -177,7 +185,11 @@ new #[Layout('layouts::admin')] class extends Component {
 
             <div class="flex items-center gap-3 md:w-auto">
                 <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="assignmentSearch" />
+                    <x-generic.table.table-filter.search-input
+                        id="assignment-search"
+                        placeholder="Rechercher un devoir..."
+                        wire:model.live.debounce.300ms="assignmentSearch"
+                    />
                 </div>
 
                 <button type="button" @click="$dispatch('open-add-project')" class="btn-main shrink-0">

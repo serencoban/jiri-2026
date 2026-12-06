@@ -11,7 +11,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
 {
     use WithPagination;
 
-    public string $search = '';
+    public string $jiriSearch = '';
 
     public function updatedSearch(): void
     {
@@ -24,8 +24,8 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
         return auth()
             ->user()
             ->jiris()
-            ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%');
+            ->when($this->jiriSearch, function ($query) {
+                $query->where('name', 'like', '%' . $this->jiriSearch . '%');
             })
             ->paginate(10);
     }
@@ -60,7 +60,9 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-8">
             <div class="w-full md:max-w-md">
                 <x-generic.table.table-filter.search-input
-                    wire:model.live.debounce.300ms="search"
+                    id="jiri-search"
+                    placeholder="Rechercher une épreuve..."
+                    wire:model.live.debounce.300ms="jiriSearch"
                 />
             </div>
 
