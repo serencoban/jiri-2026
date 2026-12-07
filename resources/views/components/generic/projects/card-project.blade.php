@@ -3,7 +3,7 @@
     'weighting' => null,
 ])
 
-<div class="relative flex flex-col h-full p-5 bg-white border border-neutral-200 rounded-2xl transition hover:border-neutral-300 hover:shadow-sm">
+<div class="relative flex flex-col h-full p-5 bg-white border border-neutral-200 rounded-2xl">
     <div class="flex items-start justify-between gap-4 mb-4">
         <div class="min-w-0">
             <h3 class="text-xl font-semibold leading-tight">{{ $project->name }}</h3>

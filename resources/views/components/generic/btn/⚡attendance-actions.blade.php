@@ -23,6 +23,6 @@ new class extends Component {
         <x-svg.actions />
     </button>
     <div x-cloak x-show="open" x-transition class="absolute right-0 top-full mt-1 z-50 min-w-36 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
-        <button type="button" wire:click="delete" wire:confirm="Retirer ce contact de l'épreuve ?" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50">Retirer</button>
+        <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50">Retirer</button>
     </div>
 </div>
