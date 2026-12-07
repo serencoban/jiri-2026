@@ -1,32 +1,58 @@
-<x-layouts.auth title="Se connecter">
+<?php
+
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+new #[Layout('layouts::auth', ['title' => 'Se connecter'])] class extends Component {
+
+    public string $token = '';
+
+    public function submit(): void
+    {
+        if ($this->token !== '123456') {
+            $this->addError('token', 'Le code PIN est incorrect.');
+
+            return;
+        }
+
+        dd('Le token est valide !');
+    }
+};
+
+?>
+
+<div class="contents">
+
     <div class="bg-[url('/storage/app/public/auth-bg.png')] bg-cover bg-no-repeat col-span-7 flex items-center">
         <div class="text-white flex flex-col gap-4 items-start p-16">
-            <x-svg.double-pencil/>
-            <h1 class="text-5xl font-medium">{{__('auth.title_login')}}</h1>
-            <p>{{__('auth.desc_login')}}</p>
+            <x-svg.double-pencil />
+            <h1 class="text-5xl font-medium">{{ __('auth.title_evaluation') }}</h1>
+            <p>{{ __('auth.desc_evaluation') }}</p>
         </div>
     </div>
+
     <div class="col-span-5 p-36 content-center">
-        <x-generic.form.container
-            action="{{ route('login') }}"
-            method="POST"
-            btn="Se connecter"
-        >
-            <x-generic.form.input
-                label="Email"
-                name="email"
-                type="email"
-                placeholder="ex : nom@xyz.com"
-            />
+
+        <form wire:submit="submit">
 
             <x-generic.form.input
-                label="Mot de passe"
-                name="password"
-                type="password"
-                placeholder="Votre mot de passe"
+                label="Enter your PIN code"
+                name="token"
+                id="token"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="ex : 123456"
+                wire:model="token"
             />
-        </x-generic.form.container>
-        <a class="btn-sec w-full mt-4 text-center" href="{{route('register')}}">Pas de compte ? Se créer un compte</a>
-        <p class="text-center pt-2 text-sm text-text-light"><a class="underline hover:text-main-red" href="{{route('password.request')}}">{{__('auth.forgot_password')}}</a></p>
+
+            <button type="submit" class="btn-main mt-6 w-full">
+                Se connecter à la session
+            </button>
+
+        </form>
+
     </div>
-</x-layouts.auth>
+
+</div>
+

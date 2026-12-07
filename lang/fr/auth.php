@@ -3,8 +3,10 @@
 return [
     'title_login' => 'Heureux de vous revoir sur Jiri!',
     'title_register' => 'Bienvenue sur Jiri!',
-    'desc_login'=>'Une description de Jiri qui donne troop envie de se connecter ! Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis eget cocnsequat eros. Mauris sollicitudin mattis risus et pellentesque. Suspendisse potenti. ',
-    'desc_register'=>'Une description de Jiri qui donne troop envie de s‘inscire et mettre de l‘argent !Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis eget cocnsequat eros. Mauris sollicitudin mattis risus et pellentesque. Suspendisse potenti. ',
+    'title_evaluation' => 'It‘s time to evaluate!',
+    'desc_login' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis eget cocnsequat eros. Mauris sollicitudin mattis risus et pellentesque. Suspendisse potenti. Mauris tristique velit at tristique lobortis.',
+    'desc_register' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis eget cocnsequat eros. Mauris sollicitudin mattis risus et pellentesque. Suspendisse potenti. Mauris tristique velit at tristique lobortis.',
+    'desc_evaluation' => 'Enter the PIN code that you have received from the person that created the Jiri session',
     'forgot_password'=>'J‘ai oublié mon mot de passe',
     'register'=>'Se créer un compte',
     'login'=>'Se connecter',

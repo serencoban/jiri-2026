@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignUuid('jiri_id')->constrained('jiris')->cascadeOnDelete();
             $table->foreignUuid('contact_id')->constrained('contacts')->cascadeOnDelete();
             $table->string('role');
-            $table->uuid('token')->nullable();
+            $table->uuid('token')->nullable()->unique();
             //$table->enum('role', ['evaluated', 'evaluator']);
             $table->timestamps();
         });

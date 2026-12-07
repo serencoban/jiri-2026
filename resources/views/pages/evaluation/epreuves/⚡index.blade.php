@@ -5,7 +5,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-new #[Layout('layouts::evaluator')] class extends Component {
+new #[Layout('layouts::evaluators', ['title'=>'Evaluation Jiri 2027'])] class extends Component {
 
     public Jiri $jiri;
     public string $studentSearch = '';
@@ -35,59 +35,5 @@ new #[Layout('layouts::evaluator')] class extends Component {
 ?>
 
 <div>
-    <div class="flex flex-col gap-6 pb-12 md:flex-row md:items-center md:justify-between md:pb-16 lg:pb-20">
-        <div>
-            <h1 class="text-3xl font-semibold md:text-4xl">{{ $jiri->name }}</h1>
-        </div>
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <form action="{{ route('send-invitation') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn-sec w-full sm:w-auto">{{ __('actions.send_invitation') }}</button>
-            </form>
-            <x-generic.btn.main title="Clôturer l'épreuve" />
-        </div>
-    </div>
-
-    <section class="pb-14 md:pb-16 lg:pb-20">
-        <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
-            <div>
-                <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.students_list') }}</h2>
-                <p class="mt-1 text-sm text-text-light">{{ $this->evaluated->count() }} élève(s)</p>
-            </div>
-
-            <div class="flex items-center gap-3 md:w-auto">
-                <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input
-                        id="student-search"
-                        placeholder="Rechercher un évalué..."
-                        wire:model.live.debounce.300ms="studentSearch"
-                    />
-                </div>
-                <button type="button" @click="$dispatch('open-add-student')" class="btn-main shrink-0">
-                    <span class="sm:hidden">+</span>
-                    <span class="hidden sm:inline">{{ __('actions.add_student') }}</span>
-                </button>
-            </div>
-        </div>
-        <livewire:modals.epreuves.students.add-student :jiri-id="$jiri->id" />
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
-            @forelse ($this->evaluated as $student)
-                <x-admin.students.card
-                    :id="$student->id"
-                    image="{{ asset('storage/cat3.jpg') }}"
-                    :contact="$student->firstname . ' ' . $student->lastname"
-                    seen_count="7"
-                    seen_type="évaluateurs"
-                    :href="route('evaluator.epreuves.show', ['jiri' => $jiri, 'student' => $student])"
-                    :jiri-id="$jiri->id"
-                    role="evaluated"
-                />
-            @empty
-                <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun élève trouvé.
-                </div>
-            @endforelse
-        </div>
-    </section>
+    <h1>hello</h1>
 </div>
