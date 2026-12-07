@@ -44,7 +44,7 @@
                     </li>
 
                     <li class="mt-10">
-                        <a class="text-sm text-grey hover:text-main-red" href="{{ route('evaluators') }}">
+                        <a class="text-sm text-grey hover:text-main-red" href="{{ route('evaluator.epreuves.index') }}">
                             POV Évaluateur
                         </a>
                     </li>
@@ -99,7 +99,7 @@
                         </li>
 
                         <li class="pt-8">
-                            <a href="{{ route('evaluators') }}" class="text-sm text-grey">
+                            <a href="{{ route('evaluator.epreuves.index') }}" class="text-sm text-grey">
                                 POV Évaluateur
                             </a>
                         </li>

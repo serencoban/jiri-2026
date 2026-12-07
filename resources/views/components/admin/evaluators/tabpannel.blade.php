@@ -25,25 +25,15 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-
         @forelse ($students as $student)
-
             <x-admin.students.evaluated-card
                 :contact="$student"
-                :href="route('evaluators.show', [
-                    'jiri' => $jiri,
-                    'student' => $student,
-                    'evaluator' => $evaluator,
-                ])"
-            />
-
+                :score="14"
+                :href="route('evaluators.show', [  'jiri' => $jiri, 'student' => $student, 'evaluator' => $evaluator, ])"/>
         @empty
-
             <p class="text-sm text-text-light">
                 Cet évaluateur n'a évalué aucun élève.
             </p>
-
         @endforelse
-
     </div>
 </div>
