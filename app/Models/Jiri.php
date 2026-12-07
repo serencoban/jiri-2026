@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name','date','begins_at','ends_at','status', 'user_id', 'slug'])]
 
@@ -41,6 +42,11 @@ class Jiri extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public function attendances(): belongsToMany
+    {
+        return $this->belongsToMany(Attendance::class, 'attendances', 'contact_id', 'jiri_id');
     }
 
 }

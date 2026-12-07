@@ -199,7 +199,7 @@ new #[Layout('layouts::admin')] class extends Component {
                     />
                 </div>
 
-                <button type="button" @click="$dispatch('open-add-project')" class="btn-main shrink-0">
+                <button type="button" @click="$dispatch('open-add-assignment')" class="btn-main shrink-0">
                     <span class="sm:hidden">+</span>
                     <span class="hidden sm:inline">{{ __('actions.add_project') }}</span>
                 </button>

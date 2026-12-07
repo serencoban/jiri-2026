@@ -21,11 +21,11 @@
             <x-admin.students.evaluated-card
                 :contact="$evaluator"
                 :score="14"
-                :href="route('evaluators.show', ['jiri' => $jiri,'student' => $student,'evaluator' => $evaluator ])"
+                :href="route('students.show', ['jiri' => $jiri,'student' => $student,'evaluator' => $evaluator ])"
             />
 
         @empty
-            <p>Aucun évaluateur.</p>
+            <p>Cet élève n'a pas encore été évalué.</p>
         @endforelse
     </div>
 </div>

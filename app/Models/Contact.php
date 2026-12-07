@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['firstname', 'lastname', 'email', 'image','user_id'])]
 class Contact extends Model
@@ -28,5 +29,10 @@ class Contact extends Model
     public function assignments(): BelongsToMany
     {
         return $this->belongsToMany(Assignment::class, 'implementations', 'contact_id', 'assignment_id');
+    }
+
+    public function attendances(): belongsToMany
+    {
+        return $this->belongsToMany(Attendance::class, 'attendances', 'contact_id', 'jiri_id');
     }
 }

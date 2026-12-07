@@ -14,8 +14,8 @@
         </div>
 
         <div class="mt-8">
-            <label class="mb-3 block text-lg font-medium" for="comment">Commentaire</label>
-            <textarea class="w-full rounded-xl border border-neutral-200 bg-light-white p-4 outline-none transition focus:ring-2 focus:ring-main-red/10" placeholder="Un gentil commentaire..." name="comment" id="comment" rows="6"></textarea>
+            <p class="mb-3 block text-lg font-medium">Commentaire</p>
+            <p class="w-full rounded-xl border border-neutral-200 bg-light-white p-4 outline-none">Un gentil commentaire...</p>
         </div>
     </div>
 
@@ -26,7 +26,7 @@
                     <span class="block text-sm text-text-light">Évaluateur</span>
                     <span class="mt-1 block text-lg font-semibold">Andrew Garfield</span>
                 </div>
-                <button type="button" @click="$dispatch('open-drawer', { form: 'evaluators.students.list' })" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-neutral-100" aria-label="Changer d'évaluateur">
+                <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list' })" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-neutral-100" aria-label="Changer d'évaluateur">
                     <x-svg.up-down-arrow />
                 </button>
             </div>

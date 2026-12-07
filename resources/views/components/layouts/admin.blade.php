@@ -43,11 +43,6 @@
                         </a>
                     </li>
 
-                    <li class="mt-10">
-                        <a class="text-sm text-grey hover:text-main-red" href="{{ route('evaluator.epreuves.index') }}">
-                            POV Évaluateur
-                        </a>
-                    </li>
                 </ul>
             </div>
 
@@ -95,12 +90,6 @@
                             <a href="{{ route('projects') }}" class="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-light-white hover:text-main-red">
                                 <x-svg.projects />
                                 <span>Projets</span>
-                            </a>
-                        </li>
-
-                        <li class="pt-8">
-                            <a href="{{ route('evaluator.epreuves.index') }}" class="text-sm text-grey">
-                                POV Évaluateur
                             </a>
                         </li>
                     </ul>

@@ -14,11 +14,20 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/epreuves/{jiri}/students/{student}', 'pages::admin.epreuves.students.index')->name('students.index');
     Route::livewire('/epreuves/{jiri}/evaluators/{evaluator}', 'pages::admin.epreuves.evaluators.index')->name('evaluators.index');
 
-    Route::livewire('/epreuves/{jiri}/students/{student}/evaluators/{evaluator}', 'pages::admin.epreuves.students.show')->name('students.show.show');
+    Route::livewire('/epreuves/{jiri}/students/{student}/evaluators/{evaluator}', 'pages::admin.epreuves.students.show')->name('students.show');
     Route::livewire('/epreuves/{jiri}/evaluators/{evaluator}/students/{student}', 'pages::admin.epreuves.evaluators.show')->name('evaluators.show');
 
-    Route::livewire('/evaluators', 'pages::evaluators.epreuves.index')->name('evaluator.epreuves.index');
-    Route::livewire('/evaluators/{jiri}/students/{student}', 'pages::evaluators.epreuves.show')->name('evaluator.epreuves.show');
+//    Route::livewire('/evaluation', 'pages::evaluation.epreuves.index')->name('evaluator.epreuves.index');
+//    Route::livewire('/evaluator/{jiri}/students/{student}', 'pages::evaluation.epreuves.show')->name('evaluator.epreuves.show');
 
     Route::post('/send-invitation', [InvitationController::class, 'send'])->name('send-invitation');
 });
+
+Route::middleware(['token_active'])->prefix('evaluation')->group(function () {
+//    Route::livewire('/{jiri}/evaluated', 'pages::evaluation.epreuves.index')->name('evaluation.evaluated.index');
+//    Route::livewire('/{jiri}/evaluated/{student}', 'pages::evaluation.epreuves.show')->name('evaluation.evaluated.show');
+    });
+
+Route::livewire('auth/evaluation-login', 'auth::evaluation-login')->name('evaluation.login');
+Route::livewire('evaluation/{jiri}/evaluated', 'pages::evaluation.epreuves.index')->name('evaluation.evaluated.index');
+Route::livewire('evaluation/{jiri}/evaluated/{student}', 'pages::evaluation.epreuves.show')->name('evaluation.evaluated.show');
