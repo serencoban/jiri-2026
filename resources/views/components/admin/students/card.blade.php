@@ -4,7 +4,9 @@
     'contact',
     'seen_count' => 0,
     'seen_type' => 'évaluateurs',
-    'href'
+    'href',
+    'jiriId',
+    'role',
 ])
 
 <div class="relative h-full">
@@ -17,9 +19,10 @@
     </a>
 
     <div class="absolute top-3 right-3" @click.stop>
-        <livewire:generic.btn.actions
-            type="contact"
+        <livewire:generic.btn.attendance-actions
             :id="$id"
+            :jiri-id="$jiriId"
+            :key="'attendance-'.$jiriId.'-'.$id.'-'.$role"
         />
     </div>
 </div>

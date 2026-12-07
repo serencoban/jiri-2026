@@ -5,6 +5,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
 {
@@ -32,6 +33,11 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
                 });
             })
             ->paginate(10);
+    }
+    #[On('item-deleted')]
+    public function refreshList(): void
+    {
+        $this->resetPage();
     }
 };
 

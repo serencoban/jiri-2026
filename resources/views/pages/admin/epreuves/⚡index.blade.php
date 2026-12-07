@@ -44,6 +44,11 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
             'status' => $status,
         ]);
     }
+    #[On('item-deleted')]
+    public function refreshList(): void
+    {
+        $this->resetPage();
+    }
 };
 
 ?>

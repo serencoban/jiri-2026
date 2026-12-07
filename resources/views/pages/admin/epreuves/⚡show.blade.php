@@ -19,10 +19,13 @@ new #[Layout('layouts::admin')] class extends Component {
     }
 
     #[On('contact-added')]
+    #[On('contact-updated')]
     public function refreshJiri(): void
     {
         $this->jiri->refresh();
         $this->jiri->unsetRelations();
+
+        unset($this->evaluated, $this->evaluators);
     }
 
     #[Computed]
@@ -116,11 +119,13 @@ new #[Layout('layouts::admin')] class extends Component {
             @forelse ($this->evaluated as $student)
                 <x-admin.students.card
                     :id="$student->id"
-                    image="{{asset('storage/cat3.jpg')}}"
+                    image="{{ asset('storage/cat3.jpg') }}"
                     :contact="$student->firstname . ' ' . $student->lastname"
                     seen_count="7"
                     seen_type="évaluateurs"
                     :href="route('students.index', ['jiri' => $jiri, 'student' => $student])"
+                    :jiri-id="$jiri->id"
+                    role="evaluated"
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
@@ -162,6 +167,8 @@ new #[Layout('layouts::admin')] class extends Component {
                     seen_count="7"
                     seen_type="élèves"
                     :href="route('evaluators.index', ['jiri' => $jiri, 'evaluator' => $evaluator])"
+                    :jiri-id="$jiri->id"
+                    role="evaluator"
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
