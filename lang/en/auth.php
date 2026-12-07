@@ -3,8 +3,10 @@
 return [
     'title_login' => 'Happy to see you again on Jiri!',
     'title_register' => 'Welcome to Jiri!',
+    'title_evaluation' => 'It‘s time to evaluate!',
     'desc_login' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis eget cocnsequat eros. Mauris sollicitudin mattis risus et pellentesque. Suspendisse potenti. Mauris tristique velit at tristique lobortis.',
     'desc_register' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis eget cocnsequat eros. Mauris sollicitudin mattis risus et pellentesque. Suspendisse potenti. Mauris tristique velit at tristique lobortis.',
+    'desc_evaluation' => 'Enter the PIN code that you have received from the person that created the Jiri session',
     'forgot_password' => 'I forgot my password',
     'register' => 'Create an account',
     'login' => 'Log in',

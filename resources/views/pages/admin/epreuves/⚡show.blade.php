@@ -5,6 +5,9 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use App\Models\Attendance;
+use App\Enums\EnumsAttendanceRole;
+use Illuminate\Support\Str;
 
 new #[Layout('layouts::admin')] class extends Component {
 
@@ -74,6 +77,21 @@ new #[Layout('layouts::admin')] class extends Component {
             })
             ->get();
     }
+
+    public function sendInvitations(): void
+    {
+        $attendances = Attendance::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('role', EnumsAttendanceRole::Evaluator->value)
+            ->get();
+
+        foreach ($attendances as $attendance) { //pour chaque participant
+            Attendance::query()
+                ->where('jiri_id', $attendance->jiri_id) //on recup le jiri en question
+                ->where('contact_id', $attendance->contact_id) //on recup le contact en question
+                ->update(['token' => (string) Str::uuid()]); //on maj le token car il est null for now
+        }
+    }
 };
 
 ?>
@@ -86,7 +104,9 @@ new #[Layout('layouts::admin')] class extends Component {
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <form action="{{ route('send-invitation') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn-sec w-full sm:w-auto">{{ __('actions.send_invitation') }}</button>
+                <button type="button" wire:click="sendInvitations" class="btn-sec">
+                    {{ __('actions.send_invitation') }}
+                </button>
             </form>
             <x-generic.btn.main title="Clôturer l'épreuve" />
         </div>
