@@ -8,9 +8,7 @@ use Livewire\Component;
 new #[Layout('layouts::evaluator')] class extends Component {
 
     public Jiri $jiri;
-
     public string $studentSearch = '';
-    public string $assignmentSearch = '';
 
     public function mount(Jiri $jiri): void
     {
@@ -28,21 +26,6 @@ new #[Layout('layouts::evaluator')] class extends Component {
                         ->where('firstname', 'like', '%' . $this->studentSearch . '%')
                         ->orWhere('lastname', 'like', '%' . $this->studentSearch . '%')
                         ->orWhere('email', 'like', '%' . $this->studentSearch . '%');
-                });
-            })
-            ->get();
-    }
-
-    #[Computed]
-    public function projects()
-    {
-        return $this->jiri
-            ->projects()
-            ->when($this->assignmentSearch, function ($query) {
-                $query->where(function ($query) {
-                    $query
-                        ->where('name', 'like', '%' . $this->assignmentSearch . '%')
-                        ->orWhere('description', 'like', '%' . $this->assignmentSearch . '%');
                 });
             })
             ->get();
@@ -103,47 +86,6 @@ new #[Layout('layouts::evaluator')] class extends Component {
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
                     Aucun élève trouvé.
-                </div>
-            @endforelse
-        </div>
-    </section>
-
-    <section class="pb-14 md:pb-16 lg:pb-20">
-        <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
-            <div>
-                <div class="flex items-center gap-3">
-                    <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.assignment_list') }}</h2>
-                    <div class="tooltip-ponderation">
-                        <x-generic.projects.tooltip />
-                    </div>
-                </div>
-                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} devoir(s)</p>
-            </div>
-
-            <div class="flex items-center gap-3 md:w-auto">
-                <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input
-                        id="assignment-search"
-                        placeholder="Rechercher un devoir..."
-                        wire:model.live.debounce.300ms="assignmentSearch"
-                    />
-                </div>
-
-                <button type="button" @click="$dispatch('open-add-project')" class="btn-main shrink-0">
-                    <span class="sm:hidden">+</span>
-                    <span class="hidden sm:inline">{{ __('actions.add_project') }}</span>
-                </button>
-            </div>
-        </div>
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
-            @forelse ($this->projects as $project)
-                <x-generic.projects.card-project
-                    :project="$project"
-                    :weighting="$project->pivot->weight"
-                />
-            @empty
-                <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun devoir trouvé.
                 </div>
             @endforelse
         </div>

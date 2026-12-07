@@ -5,7 +5,7 @@
     'status' => 'not_started',
 ])
 
-<a href="{{ route('evaluators.show') }}">
+<a href="{{ route('evaluation.show') }}">
     <div class="relative flex flex-col items-center border border-grey rounded-lg p-4 cursor-pointer hover:bg-light-white transition">
         <div class="absolute top-3 right-3">
             @if($status === 'not_started')

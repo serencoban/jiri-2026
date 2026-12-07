@@ -22,9 +22,9 @@ new #[Layout('layouts::admin', ['title' => 'Evaluations de Seren'])] class exten
         <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
                 <div class="flex items-center gap-3">
-                    <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }} {{ $evaluator->firstname }} {{ $evaluator->lastname }}</h1>
+                    <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }} {{ $student->firstname }} {{ $student->lastname }}</h1>
                     <div x-data>
-                        <button type="button" @click="$dispatch('open-drawer', { form: 'evaluators.students.list' })" class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-neutral-100" aria-label="Changer d'élève">
+                        <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list' })" class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-neutral-100" aria-label="Changer d'élève">
                             <x-svg.up-down-arrow />
                         </button>
                     </div>

@@ -18,7 +18,7 @@
                 </a>
                 <ul class="space-y-2 font-medium">
                     <li>
-                        <a href="{{route('evaluators')}}" class="flex items-center px-2 py-3 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">
+                        <a href="" class="flex items-center px-2 py-3 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">
                             <x-svg.epreuve/>
                             <span class="ms-3">Epreuve 27</span>
                         </a>

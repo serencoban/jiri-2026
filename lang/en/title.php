@@ -6,7 +6,7 @@ return [
     'epreuves' => 'List of Jiris',
     'epreuve' => 'Welcome to: x',
     'students_list' => 'List of students',
-    'evaluators_list' => 'List of evaluators',
+    'evaluators_list' => 'List of evaluation',
     'projects_list' => 'List of projects',
     'assignment_list'=>'List of assignment',
     'contacts_list' => 'List of contacts',
