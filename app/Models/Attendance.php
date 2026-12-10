@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable('token')]
+#[Fillable('jiri_id', 'contact_id', 'role', 'token')]
 class Attendance extends Model
 {
     public function jiri(): BelongsTo
