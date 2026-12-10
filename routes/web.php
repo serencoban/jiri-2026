@@ -3,9 +3,9 @@
 use App\Http\Controllers\EvaluatorController;
 use App\Http\Controllers\InvitationController;
 use Illuminate\Support\Facades\Route;
-
+Route::view('/', 'pages.welcome')->name('home');
 Route::middleware('auth')->group(function () {
-    Route::livewire('/', 'pages::admin.epreuves.index')->name('epreuves');
+    Route::livewire('/epreuves', 'pages::admin.epreuves.index')->name('epreuves');
     Route::livewire('/contacts', 'pages::admin.contacts.index')->name('contacts');
     Route::livewire('/projects', 'pages::admin.projets.index')->name('projects');
     Route::livewire('/profile', 'pages::admin.profile.index')->name('profile');
