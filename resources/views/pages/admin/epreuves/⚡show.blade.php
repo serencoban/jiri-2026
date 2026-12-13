@@ -8,6 +8,8 @@ use Livewire\Component;
 use App\Models\Attendance;
 use App\Enums\EnumsAttendanceRole;
 use Illuminate\Support\Str;
+use App\Mail\Invitation;
+use Illuminate\Support\Facades\Mail;
 
 new #[Layout('layouts::admin')] class extends Component {
 
@@ -80,16 +82,62 @@ new #[Layout('layouts::admin')] class extends Component {
 
     public function sendInvitations(): void
     {
+        // On recup le jiri en question
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
+
+        //on recup les evaluateurs du jiri en questoins
         $attendances = Attendance::query()
-            ->where('jiri_id', $this->jiri->id)
+            ->with('contact')
+            ->where('jiri_id', $jiri->id)
             ->where('role', EnumsAttendanceRole::Evaluator->value)
             ->get();
 
-        foreach ($attendances as $attendance) { //pour chaque participant
-            Attendance::query()
-                ->where('jiri_id', $attendance->jiri_id) //on recup le jiri en question
-                ->where('contact_id', $attendance->contact_id) //on recup le contact en question
-                ->update(['token' => (string) Str::uuid()]); //on maj le token car il est null for now
+        //si pas d'évaluateurs, on envoie pas
+        if ($attendances->isEmpty()) {
+            $this->dispatch('toast', message: 'Aucun évaluateur à inviter.', type: 'error');
+            return;
+        }
+
+        // ici on y ajoute un token  a chaque evaluateur
+        try {
+            foreach ($attendances as $attendance) {
+                $token = $attendance->token ?? (string) Str::uuid();
+
+                Attendance::query()
+                    ->where('jiri_id', $attendance->jiri_id)
+                    ->where('contact_id', $attendance->contact_id)
+                    ->where('role', EnumsAttendanceRole::Evaluator->value)
+                    ->update([
+                        'token' => $token,
+                    ]);
+
+                Mail::to($attendance->contact->email)
+                    ->queue(new Invitation(
+                        $jiri,
+                        $attendance->contact,
+                        $token
+                    ));
+            }
+
+            $jiri->status = 'ongoing';
+            $jiri->save();
+
+            $this->jiri->refresh();
+
+            $this->dispatch(
+                'toast',
+                message: 'Les invitations ont bien été envoyées.',
+                type: 'success'
+            );
+
+        } catch (\Exception $exception) {
+            report($exception);
+
+            $this->dispatch(
+                'toast',
+                message: 'Une erreur est survenue pendant l’envoi.',
+                type: 'error'
+            );
         }
     }
 };
@@ -102,12 +150,18 @@ new #[Layout('layouts::admin')] class extends Component {
             <h1 class="text-3xl font-semibold md:text-4xl">{{ $jiri->name }}</h1>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <form action="{{ route('send-invitation') }}" method="POST">
-                @csrf
-                <button type="button" wire:click="sendInvitations" class="btn-sec">
-                    {{ __('actions.send_invitation') }}
-                </button>
-            </form>
+            <button
+                type="button"
+                wire:click="sendInvitations"
+                wire:loading.attr="disabled"
+                wire:target="sendInvitations"
+                title="{{ __('actions.send_invitation') }}"
+                @disabled($jiri->status === 'finished')
+                class="btn-sec disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                <span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span>
+                <span wire:loading wire:target="sendInvitations">Envoi en cours...</span>
+            </button>
             <x-generic.btn.main title="Clôturer l'épreuve" />
         </div>
     </div>
@@ -237,5 +291,6 @@ new #[Layout('layouts::admin')] class extends Component {
                 </div>
             @endforelse
         </div>
+        <livewire:modals.assignments.add-assignment :jiri-id="$jiri->id" />
     </section>
 </div>

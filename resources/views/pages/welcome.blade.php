@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ __('welcome.title') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
 <body class="bg-white text-text-black antialiased">
 <header class="border-b border-neutral-200">
@@ -117,5 +118,6 @@
         <p class="text-sm text-text-light">© {{ date('Y') }} Jiri - {{ __('welcome.copyright') }}</p>
     </div>
 </footer>
+@livewireScripts
 </body>
 </html>

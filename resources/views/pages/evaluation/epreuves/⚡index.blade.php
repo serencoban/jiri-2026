@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EnumsAttendanceRole;
 use App\Models\Attendance;
 use App\Models\Jiri;
 use Livewire\Attributes\Computed;
@@ -7,7 +8,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use App\Models\Contact;
 
-new #[Layout('layouts::evaluators', ['title' => 'Evaluation Jiri 2027'])] class extends Component {
+new #[Layout('layouts::evaluators', ['title' => 'Evaluation Jiri 2027'])]
+class extends Component {
 
     public Jiri $jiri;
     public Contact $evaluator;
@@ -21,7 +23,7 @@ new #[Layout('layouts::evaluators', ['title' => 'Evaluation Jiri 2027'])] class 
 
         $attendance = Attendance::query()
             ->where('token', $this->token)
-            ->where('role', 'evaluator')
+            ->where('role', EnumsAttendanceRole::Evaluator->value)
             ->firstOrFail();
 
         $this->jiri = $attendance->jiri;
@@ -43,6 +45,7 @@ new #[Layout('layouts::evaluators', ['title' => 'Evaluation Jiri 2027'])] class 
             })
             ->get();
     }
+
     #[Computed]
     public function projects()
     {
