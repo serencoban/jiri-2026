@@ -10,6 +10,8 @@ use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use App\Models\Contact;
+use App\Models\Jiri;
 
 class Invitation extends Mailable
 {
@@ -18,7 +20,7 @@ class Invitation extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public \App\Models\Invitation $invitation)
+    public function __construct(public Jiri $jiri, public Contact $evaluator, public string $token,)
     {
         //
     }
@@ -30,7 +32,7 @@ class Invitation extends Mailable
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), config('mail.from.name')),
-            subject: 'L‘invitation',
+            subject: 'Invitation - ' . $this->jiri->name,
         );
     }
 

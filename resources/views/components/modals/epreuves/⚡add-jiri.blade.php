@@ -132,7 +132,7 @@ new class extends Component
             $number = 2;
 
             while (Jiri::where('slug', $slug)->exists()) {
-                $slug = $baseSlug . '-' . $number;
+                $slug = Str::slug($this->name) . '-' . $number;
                 $number++;
             }
             $jiri = auth()->user()->jiris()->create([

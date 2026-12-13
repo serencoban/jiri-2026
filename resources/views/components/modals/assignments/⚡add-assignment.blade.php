@@ -85,7 +85,8 @@ new class extends Component {
 
     <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-semibold">Ajouter des devoirs</h2>
-        <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
+
+        <button type="button" wire:click="close" title="Fermer la fenêtre" aria-label="Fermer la fenêtre" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
     </div>
 
     <x-generic.table.table-filter.search-input
@@ -104,20 +105,48 @@ new class extends Component {
                         <span class="block truncate text-sm text-text-light">{{ $project->description }}</span>
                     </div>
                 </label>
+                @if (in_array($project->id, $selectedProjects))
+                    <div class="mt-4 border-t border-neutral-200 pt-3">
+                        <label for="weight-{{ $project->id }}" class="mb-2 block text-sm font-medium">Pondération du devoir</label>
+                        <div class="flex items-center gap-2">
+                            <input
+                                type="number"
+                                id="weight-{{ $project->id }}"
+                                wire:model="weights.{{ $project->id }}"
+                                min="1"
+                                max="100"
+                                placeholder="Ex : 30"
+                                class="w-24 rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-main-red focus:ring-1 focus:ring-main-red"
+                            >
+                            <span class="text-sm text-text-light">%</span>
+                        </div>
+                        @error('weights.' . $project->id)
+                        <p class="mt-2 text-sm text-main-red">
+                            {{ $message }}
+                        </p>
+                        @enderror
+                    </div>
+                @endif
             </div>
-
         @empty
-
-            <p class="py-6 text-center text-sm text-text-light">
-                Aucun projet disponible.
-            </p>
-
+            <p class="py-6 text-center text-sm text-text-light">Aucun projet disponible.</p>
         @endforelse
 
     </div>
-
-    <button type="button" wire:click="submit" wire:loading.attr="disabled" class="btn-main mt-6 w-full" @disabled(empty($selectedProjects))>
+    @error('selectedProjects')
+    <p class="mt-2 text-sm text-main-red">
+        {{ $message }}
+    </p>
+    @enderror
+    <button
+        type="button"
+        wire:click="submit"
+        wire:loading.attr="disabled"
+        wire:target="submit"
+        title="Ajouter les devoirs sélectionnés"
+        class="btn-main mt-6 w-full disabled:cursor-not-allowed disabled:opacity-50"
+        @disabled(empty($selectedProjects))
+    >
         Ajouter les devoirs
     </button>
-
 </x-modals.base>

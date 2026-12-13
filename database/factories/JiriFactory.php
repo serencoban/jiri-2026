@@ -23,12 +23,7 @@ class JiriFactory extends Factory
             'date' => fake()->dateTimeBetween('now', '+1 year')->format('Y-m-d'),
             'begins_at' => '08:30',
             'ends_at' => '17:30',
-            'status' => fake()->randomElement([
-                'upcoming',
-                'ongoing',
-                'finished',
-            ]),
-
+            'status' => 'upcoming',
         ];
     }
 }
