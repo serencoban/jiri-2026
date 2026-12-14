@@ -3,29 +3,31 @@
     'jiri',
     'student',
     'evaluators',
+    'score' => null,
+    'isImpression' => false,
 ])
 
 <div>
-    <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
-        <div>
-            <h2 class="text-xl font-semibold md:text-2xl">{{ $title }}</h2>
-            <div class="mt-1 flex items-center gap-2">
-                <span class="text-sm text-text-light">Moyenne du projet</span>
-                <span class="text-lg font-semibold text-main-red">14/20</span>
-            </div>
-        </div>
+    <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <h2 class="text-xl font-semibold md:text-2xl">{{ $title }}</h2>
     </div>
-
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         @forelse ($evaluators as $evaluator)
             <x-admin.students.evaluated-card
                 :contact="$evaluator"
-                :score="14"
-                :href="route('students.show', ['jiri' => $jiri,'student' => $student,'evaluator' => $evaluator ])"
+                :score="$score"
+                :href="route('students.show', [
+                    'jiri' => $jiri,
+                    'student' => $student,
+                    'evaluator' => $evaluator,
+                ])"
             />
-
         @empty
-            <p>Cet élève n'a pas encore été évalué.</p>
+            <div class="col-span-full rounded-xl border border-neutral-200 p-6 text-center">
+                <p class="text-sm text-text-light">
+                    Aucun évaluateur à afficher.
+                </p>
+            </div>
         @endforelse
     </div>
 </div>

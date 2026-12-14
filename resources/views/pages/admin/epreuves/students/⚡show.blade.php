@@ -29,11 +29,6 @@ new #[Layout('layouts::admin', ['title' => 'Evaluations de Seren'])] class exten
                         </button>
                     </div>
                 </div>
-
-                <div class="mt-4 flex items-center gap-2">
-                    <span class="text-base text-text-light">Côte globale de l'élève :</span>
-                    <span class="text-xl font-semibold text-main-red">14/20</span>
-                </div>
             </div>
             <a href="#" class="btn-main shrink-0">{{ __('actions.add_project') }}</a>
         </div>
@@ -56,6 +51,28 @@ new #[Layout('layouts::admin', ['title' => 'Evaluations de Seren'])] class exten
                     <x-admin.projects.tabpannel title="Le Vieux Moulin" />
                 </div>
             </div>
+        </div>
+    </section>
+    <section class=" mt-8  rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 lg:p-8">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
+            <div class="flex min-w-0 flex-col gap-4">
+                <div>
+                    <h2 class="text-xl font-semibold text-neutral-900 sm:text-2xl">Impression générale</h2>
+                    <p class="mt-2 text-sm leading-6 text-text-light">Appréciation générale des compétences de l'étudiant, attribuée indépendamment des notes de ses projets.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl font-semibold text-main-red">12/20</span>
+                </div>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-3 pt-5 lg:pl-10 lg:pt-0">
+                <h3 class="text-base font-semibold">Commentaire général</h3>
+
+                <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">
+                    Un gentil commentaire...
+                </p>
+            </div>
+
         </div>
     </section>
 </div>
