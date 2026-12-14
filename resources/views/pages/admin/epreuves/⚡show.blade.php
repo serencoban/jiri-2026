@@ -84,6 +84,7 @@ new #[Layout('layouts::admin')] class extends Component {
     {
         // On recup le jiri en question
         $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
+        abort_unless(in_array($jiri->status, ['upcoming', 'ongoing']), 403);
 
         //on recup les evaluateurs du jiri en questoins
         $attendances = Attendance::query()
@@ -119,8 +120,10 @@ new #[Layout('layouts::admin')] class extends Component {
                     ));
             }
 
-            $jiri->status = 'ongoing';
-            $jiri->save();
+            auth()->user()->jiris()
+                ->whereKey($jiri->id)
+                ->where('status', 'upcoming')
+                ->update(['status' => 'ongoing']);
 
             $this->jiri->refresh();
 
@@ -140,6 +143,33 @@ new #[Layout('layouts::admin')] class extends Component {
             );
         }
     }
+
+    public function pause(): void
+    {
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
+        abort_unless($jiri->status === 'ongoing', 403);
+        $jiri->update(['status' => 'paused']);
+        $this->jiri->refresh();
+        $this->dispatch('toast', message: 'L’épreuve a été mise en pause.', type: 'success');
+    }
+
+    public function resume(): void
+    {
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
+        abort_unless($jiri->status === 'paused', 403);
+        $jiri->update(['status' => 'ongoing']);
+        $this->jiri->refresh();
+        $this->dispatch('toast', message: 'L’épreuve a repris.', type: 'success');
+    }
+
+    public function finish(): void
+    {
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
+        abort_unless(in_array($jiri->status, ['ongoing', 'paused']), 403);
+        $jiri->update(['status' => 'finished']);
+        $this->jiri->refresh();
+        $this->dispatch('toast', message: 'L’épreuve a été clôturée.', type: 'success');
+    }
 };
 
 ?>
@@ -150,19 +180,24 @@ new #[Layout('layouts::admin')] class extends Component {
             <h1 class="text-3xl font-semibold md:text-4xl">{{ $jiri->name }}</h1>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-                type="button"
-                wire:click="sendInvitations"
-                wire:loading.attr="disabled"
-                wire:target="sendInvitations"
-                title="{{ __('actions.send_invitation') }}"
-                @disabled($jiri->status === 'finished')
-                class="btn-sec disabled:cursor-not-allowed disabled:opacity-50"
-            >
-                <span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span>
-                <span wire:loading wire:target="sendInvitations">Envoi en cours...</span>
-            </button>
-            <x-generic.btn.main title="Clôturer l'épreuve" />
+
+            @if(in_array($jiri->status, ['upcoming', 'ongoing']))
+                <button type="button" wire:click="sendInvitations" wire:loading.attr="disabled" wire:target="sendInvitations" title="{{ __('actions.send_invitation') }}" class="btn-sec disabled:cursor-not-allowed disabled:opacity-50">
+                    <span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span>
+                    <span wire:loading wire:target="sendInvitations">Envoi en cours...</span>
+                </button>
+            @endif
+
+            @if($jiri->status === 'ongoing')
+                <button type="button" wire:click="pause" class="btn-sec" title="Mettre l'épreuve en pause">Mettre en pause</button>
+            @elseif($jiri->status === 'paused')
+                <button type="button" wire:click="resume" class="btn-main" title="Reprendre l'épreuve">Reprendre l'épreuve</button>
+            @endif
+
+            @if(in_array($jiri->status, ['ongoing', 'paused']))
+                <button type="button" wire:click="finish" wire:confirm="Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive." class="btn-main" title="Clôturer l'épreuve">Clôturer l'épreuve</button>
+            @endif
+
         </div>
     </div>
 
