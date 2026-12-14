@@ -1,54 +1,36 @@
-    @props([
-        'title',
-    ])
+@props([
+    'title',
+    'identifier',
+])
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-        <div class="lg:col-span-2">
-            <h3 class="text-2xl font-semibold md:text-3xl">{{ $title }}</h3>
-            <p class="mt-2 text-sm leading-6 text-text-light md:text-base">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla blandit tellus leo, sit amet bibendum nulla rutrum eget.</p>
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+    <div class="min-w-0 lg:col-span-2">
+        <h3 class="text-2xl font-semibold md:text-3xl">{{ $title }}</h3>
+        <p class="mt-3 text-sm leading-7 text-text-light md:text-base">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla blandit tellus leo, sit amet bibendum nulla rutrum eget.</p>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="#" class="btn-sec text-center" title="Consulter le projet">Lien vers le projet</a>
+            <a href="#" class="btn-sec text-center" title="Consulter le cahier des charges">Cahier des charges</a>
+            <a href="#" class="btn-sec text-center" title="Consulter le dépôt du projet">Repo</a>
+        </div>
+        <div class="mt-8">
+            <label for="comment-{{ $identifier }}" class="mb-3 block text-base font-semibold">Commentaire du projet</label>
+            <textarea name="comments[{{ $identifier }}]" id="comment-{{ $identifier }}" rows="3" class="block w-full resize-y rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="Un gentil commentaire..."></textarea>
+        </div>
+    </div>
 
-            <div class="mt-6 flex flex-wrap gap-3">
-                <a href="#" class="btn-sec">Lien vers le projet</a>
-                <a href="#" class="btn-sec">Cahier des charges</a>
-                <a href="#" class="btn-sec">Repo</a>
-            </div>
-
-            <div class="mt-8">
-                <label for="assignment-com" class="mb-3 block text-lg font-medium">Commentaire</label>
-                <textarea name="assignment-com" id="assignment-com" cols="30" rows="8" class="w-full rounded-xl border border-neutral-200 bg-light-white p-4 outline-none" placeholder="Un gentil commentaire..."></textarea>
+    <aside class="flex justify-between flex-col gap-5 self-stretch rounded-2xl border border-neutral-200 bg-white p-5 lg:p-6">
+        <div>
+            <h4 class="text-2xl font-semibold">Évaluation du projet</h4>
+            <p class="mt-1 text-sm leading-6 text-text-light">Attribuez une note au travail présenté par l'étudiant.</p>
+        </div>
+        <div class="pt-5">
+            <label for="score-{{ $identifier }}" class="mb-2 block text-sm font-medium text-text-light">Note du projet</label>
+            <div class="flex items-center gap-2">
+                <input type="number" name="scores[{{ $identifier }}]" id="score-{{ $identifier }}" min="0" max="20" step="0.01" placeholder="0" class="h-12 w-28 rounded-xl border border-neutral-200 px-4 text-2xl font-semibold text-main-red outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
+                <span class="text-xl font-medium text-text-light">/20</span>
             </div>
         </div>
-        <aside class="flex flex-col gap-6 lg:gap-8">
-            <div class="flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 lg:col-span-1 lg:p-6">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <span class="block text-sm text-text-light">Évaluateur</span>
-                        <span class="mt-1 block text-lg font-semibold">Andrew Garfield</span>
-                    </div>
-                </div>
-                <div class="mt-8">
-                    <span class="block text-sm text-text-light">Côte du {{ $title }}</span>
-                    <span class="mt-1 block text-2xl font-semibold text-main-red">12/20</span>
-                </div>
-            </div>
-            <div class="flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 lg:col-span-1 lg:p-6">
-                <form action="" method="post">
-                    <div class="flex gap-4">
-                        <input type="radio" name="save" id="private-save">
-                        <div>
-                            <label class="font-medium"  for="private-save">Sauvegarder en privé</label>
-                            <p class=" text-sm text-text-light">Enregistrer ses points sans l’envoyer aux professeurs</p>
-                        </div>
-                    </div>
-                    <div class="flex gap-4 my-4">
-                        <input type="radio" name="save" id="public-save">
-                        <div>
-                            <label class="font-medium" for="public-save">Sauvegarder et envoyer</label>
-                            <p class="text-sm text-text-light">Enregistrer ses points et les envoyés vers les professeurs</p>
-                        </div>
-                    </div>
-                    <button class="btn-main w-full" type="submit">Sauvegarder</button>
-                </form>
-            </div>
-        </aside>
-    </div>
+
+    </aside>
+
+</div>

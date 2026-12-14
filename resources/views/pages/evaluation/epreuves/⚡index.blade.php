@@ -71,7 +71,6 @@ class extends Component {
             <span class="text-sm text-text-light">Évaluateur</span>
             <p class="text-lg font-semibold">{{ $evaluator->firstname }} {{ $evaluator->lastname }}</p>
         </div>
-
     </div>
 
     <section class="pb-14 md:pb-16 lg:pb-20">
