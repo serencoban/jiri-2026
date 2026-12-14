@@ -258,9 +258,6 @@ new #[Layout('layouts::admin')] class extends Component {
             <div>
                 <div class="flex items-center gap-3">
                     <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.assignment_list') }}</h2>
-                    <div class="tooltip-ponderation">
-                        <x-generic.projects.tooltip />
-                    </div>
                 </div>
                 <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} devoir(s)</p>
             </div>
