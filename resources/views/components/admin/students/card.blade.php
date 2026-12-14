@@ -6,6 +6,7 @@
     'seen_type' => 'évaluateurs',
     'href',
     'jiriId',
+    'role'
 ])
 
 <div class="relative h-full">
@@ -21,6 +22,6 @@
         <livewire:generic.btn.attendance-actions
             :id="$id"
             :jiri-id="$jiriId"
-        />
+            :role="$role"  />
     </div>
 </div>

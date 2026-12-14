@@ -109,7 +109,6 @@ new #[Layout('layouts::admin', ['title' => 'Titre $dynamique '])] class extends 
                         :student="$student"
                         :evaluators="$this->evaluators"
                         :score="18"
-                        :is-impression="true"
                     />
                 </div>
             </div>

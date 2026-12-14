@@ -4,7 +4,6 @@
     'student',
     'evaluators',
     'score' => null,
-    'isImpression' => false,
 ])
 
 <div>

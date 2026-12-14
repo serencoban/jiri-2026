@@ -207,6 +207,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 </div>
             @endforelse
         </div>
+        <livewire:modals.implementations.edit-implementation :jiri-id="$jiri->id" />
     </section>
 
     <section class="pb-14 md:pb-16 lg:pb-20">

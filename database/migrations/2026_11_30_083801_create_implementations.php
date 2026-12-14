@@ -8,9 +8,10 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('implementations', function (Blueprint $table) {
-            $table->foreignUuid('contact_id');
-            $table->foreignId('assignment_id');
-            $table->json('link');
+            $table->uuid('id')->primary();
+            $table->foreignUuid('contact_id')->constrained('contacts')->cascadeOnDelete();;
+            $table->foreignId('assignment_id')->constrained()->cascadeOnDelete();
+            $table->json('links');
         });
     }
 
