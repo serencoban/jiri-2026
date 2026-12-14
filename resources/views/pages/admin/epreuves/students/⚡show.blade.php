@@ -30,7 +30,6 @@ new #[Layout('layouts::admin', ['title' => 'Evaluations de Seren'])] class exten
                     </div>
                 </div>
             </div>
-            <a href="#" class="btn-main shrink-0">{{ __('actions.add_project') }}</a>
         </div>
     </div>
 
@@ -69,7 +68,7 @@ new #[Layout('layouts::admin', ['title' => 'Evaluations de Seren'])] class exten
                 <h3 class="text-base font-semibold">Commentaire général</h3>
 
                 <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">
-                    Un gentil commentaire...
+                    Un très gentil commentaire nicee.
                 </p>
             </div>
 

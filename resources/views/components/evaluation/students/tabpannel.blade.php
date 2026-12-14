@@ -8,8 +8,8 @@
         <h3 class="text-2xl font-semibold md:text-3xl">{{ $title }}</h3>
         <p class="mt-3 text-sm leading-7 text-text-light md:text-base">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla blandit tellus leo, sit amet bibendum nulla rutrum eget.</p>
         <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href="#" class="btn-sec text-center" title="Consulter le projet">Lien vers le projet</a>
             <a href="#" class="btn-sec text-center" title="Consulter le cahier des charges">Cahier des charges</a>
+            <a href="#" class="btn-sec text-center" title="Consulter le projet">Lien vers le projet</a>
             <a href="#" class="btn-sec text-center" title="Consulter le dépôt du projet">Repo</a>
         </div>
         <div class="mt-8">

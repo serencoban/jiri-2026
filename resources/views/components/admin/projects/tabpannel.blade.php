@@ -1,21 +1,22 @@
 @props([
     'title',
+
 ])
 
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
     <div class="lg:col-span-2">
         <h3 class="text-2xl font-semibold md:text-3xl">{{ $title }}</h3>
-        <p class="mt-2 text-sm leading-6 text-text-light md:text-base">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla blandit tellus leo, sit amet bibendum nulla rutrum eget.</p>
-
-        <div class="mt-6 flex flex-wrap gap-3">
-            <a href="#" class="btn-sec">Lien vers le projet</a>
-            <a href="#" class="btn-sec">Cahier des charges</a>
-            <a href="#" class="btn-sec">Repo</a>
+        <p class="mt-3 text-sm leading-7 text-text-light md:text-base">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla blandit tellus leo, sit amet bibendum nulla rutrum eget.</p>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="#" class="btn-sec text-center" title="Consulter le cahier des charges">Cahier des charges</a>
+            <a href="#" class="btn-sec text-center" title="Consulter le projet">Lien vers le projet</a>
+            <a href="#" class="btn-sec text-center" title="Consulter le dépôt du projet">Repo</a>
+            <a href="#"> <x-svg.edit/></a>
         </div>
 
         <div class="mt-8">
             <p class="mb-3 block text-lg font-medium">Commentaire</p>
-            <p class="w-full rounded-xl border border-neutral-200 bg-light-white p-4 outline-none">Un gentil commentaire...</p>
+            <p class="w-full rounded-xl border border-neutral-200 bg-light-white p-4 outline-none">Un gentil commentaire sur cet elève ! GG</p>
         </div>
     </div>
 

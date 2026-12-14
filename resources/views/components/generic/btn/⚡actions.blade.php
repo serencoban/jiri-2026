@@ -44,7 +44,7 @@ new class extends Component {
             <x-svg.actions />
         </button>
 
-        <div x-cloak x-show="open" x-transition class="absolute right-0 top-full mt-1 z-50 min-w-36 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
+        <div x-cloak x-show="open" x-transition class="absolute right-0 top-full z-50 min-w-36 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
             <a href="#" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50">Modifier</a>
             <button type="button" wire:click="confirmDelete" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50">Supprimer</button>
         </div>

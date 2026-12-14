@@ -7,6 +7,7 @@ new class extends Component {
 
     public string $jiriId;
     public string $id;
+    public string $role;
 
     public function delete(): void
     {
@@ -14,15 +15,24 @@ new class extends Component {
         $jiri->contacts()->detach($this->id);
         $this->dispatch('contact-updated');
     }
+
+    public function edit(): void
+    {
+        $this->dispatch('open-edit-implementation', studentId: $this->id);
+    }
 };
 
 ?>
 
 <div class="relative inline-block text-center" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-    <button type="button" class="inline-flex items-center justify-center cursor-pointer" @click.stop="open = true" :aria-expanded="open">
+    <button type="button" class="inline-flex cursor-pointer items-center justify-center" @click.stop="open = !open" :aria-expanded="open" title="Afficher les actions" aria-label="Afficher les actions">
         <x-svg.actions />
     </button>
-    <div x-cloak x-show="open" x-transition class="absolute right-0 top-full mt-1 z-50 min-w-36 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
-        <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50">Retirer</button>
+
+    <div x-cloak x-show="open" x-transition class="absolute right-0 top-full z-50 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
+        @if ($role === 'evaluated')
+            <button type="button" wire:click="edit" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Gérer les liens des travaux">Gérer les liens</button>
+        @endif
+        <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Retirer ce participant">Retirer</button>
     </div>
 </div>
