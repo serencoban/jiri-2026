@@ -65,7 +65,7 @@
     </main>
 
 </div>
-<livewire:generic.drawer />
+<livewire:generic.drawer/>
 <x-generic.toast />
 @livewireScripts
 </body>

@@ -43,7 +43,7 @@ new #[Layout('layouts::admin', ['title' => 'Titre $dynamique '])] class extends 
 <div>
     <div class="mb-8 flex items-center gap-3">
         <h1 class="text-3xl font-semibold md:text-4xl">Résultats de {{ $student->firstname }} {{ $student->lastname }}</h1>
-        <button type="button" @click="$dispatch('open-drawer')" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-neutral-100" title="Changer d'étudiant" aria-label="Changer d'étudiant">
+        <button type="button" @click="$dispatch('open-drawer', {id: '{{ $jiri->id }}'})" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-neutral-100" title="Changer d'étudiant" aria-label="Changer d'étudiant">
             <x-svg.up-down-arrow />
         </button>
     </div>
