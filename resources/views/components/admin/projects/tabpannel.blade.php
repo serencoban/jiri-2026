@@ -1,5 +1,6 @@
 @props([
     'title',
+    'jiri'
 
 ])
 
@@ -26,7 +27,9 @@
                 <span class="block text-sm text-text-light">Évaluateur</span>
                 <span class="mt-1 block text-lg font-semibold">Andrew Garfield</span>
             </div>
+            <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list' })"  title="Changer d'étudiant">
                 <x-svg.up-down-arrow />
+            </button>
         </div>
 
         <div class="flex items-center justify-between gap-4 pt-5">

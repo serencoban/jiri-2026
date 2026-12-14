@@ -32,10 +32,8 @@ class extends Component {
             <h1 class="text-3xl font-semibold md:text-4xl">
                 Les élèves évalué par {{ $evaluator->firstname }} {{ $evaluator->lastname }}
             </h1>
-            <button type="button" @click="$dispatch('open-drawer')"
-                    class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-neutral-100"
-                    aria-label="Changer d'étudiant">
-                <x-svg.up-down-arrow/>
+            <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })"  title="Changer d'étudiant">
+                <x-svg.up-down-arrow />
             </button>
         </div>
     </div>

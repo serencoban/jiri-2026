@@ -23,6 +23,9 @@
     .drawer{
         @apply fixed top-0 right-0 bottom-0 w-[40vw] p-4 bg-neutral-100 shadow overflow-scroll
     }
+    .drawer-btn{
+        @apply hover:fill-black
+    }
     [x-cloak] {
         display: none !important;
     }
