@@ -103,16 +103,19 @@ class extends Component {
                     </div>
 
                     <ul class="space-y-3">
-                        @foreach($this->implementations as $implementation)
+                        @forelse ($this->assignments as $assignment)
                             <li class="flex items-center justify-between gap-4">
-                                <span class="text-sm text-text-light">{{ $implementation->assignment->project->name }}</span>
-                                <span class="text-sm font-semibold">0</span>
+                                <span class="text-sm text-text-light">{{ $assignment->project->name }}</span>
+                                <span class="text-sm font-semibold">{{ $assignment->weight }} %</span>
                             </li>
-                        @endforeach
+                        @empty
+                            <li class="text-sm text-text-light">Aucun devoir associé.</li>
+                        @endforelse
                     </ul>
-                    <div class="mt-4 flex items-center justify-between pt-4">
-                        <span class="text-sm font-medium text-text-light">Pondération totale</span>
-                        <span class="font-semibold">100 %</span>
+
+                    <div class="mt-4 flex items-center justify-between border-t border-neutral-200 pt-4">
+                        <span class="text-sm font-medium text-text-light">Pondération totale des devoirs</span>
+                        <span class="font-semibold">{{ $this->assignments->sum('weight') }} %</span>
                     </div>
                 </div>
             </div>
