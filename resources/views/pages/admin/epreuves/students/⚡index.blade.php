@@ -46,6 +46,12 @@ class extends Component {
             ->get()
             ->sortBy('project.name');
     }
+
+    #[Computed]
+    public function impressionWeight()
+    {
+        return 100 - $this->assignments->sum('weight');
+    }
 };
 ?>
 
@@ -103,16 +109,20 @@ class extends Component {
                     </div>
 
                     <ul class="space-y-3">
-                        @foreach($this->implementations as $implementation)
+                        @foreach ($this->assignments as $assignment)
                             <li class="flex items-center justify-between gap-4">
-                                <span class="text-sm text-text-light">{{ $implementation->assignment->project->name }}</span>
-                                <span class="text-sm font-semibold">0</span>
+                                <span class="text-sm text-text-light">{{ $assignment->project->name }}</span>
+                                <span class="text-sm font-semibold">{{ $assignment->weight }} %</span>
                             </li>
                         @endforeach
+                        <li class="flex items-center justify-between gap-4">
+                            <span class="text-sm text-text-light">Impression générale</span>
+                            <span class="text-sm font-semibold">{{ $this->impressionWeight }} %</span>
+                        </li>
                     </ul>
-                    <div class="mt-4 flex items-center justify-between pt-4">
+                    <div class="mt-4 flex items-center justify-between border-t border-neutral-200 pt-4">
                         <span class="text-sm font-medium text-text-light">Pondération totale</span>
-                        <span class="font-semibold">100 %</span>
+                        <span class="font-semibold">{{ $this->assignments->sum('weight') + $this->impressionWeight }} %</span>
                     </div>
                 </div>
             </div>
