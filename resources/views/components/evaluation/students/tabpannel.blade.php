@@ -1,16 +1,24 @@
 @props([
-    'title',
-    'identifier',
+    'assignment',
+    'links' => [],
 ])
+
+@php
+    $project = $assignment->project;
+    $identifier = $assignment->id;
+@endphp
 
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
     <div class="min-w-0 lg:col-span-2">
-        <h3 class="text-2xl font-semibold md:text-3xl">{{ $title }}</h3>
-        <p class="mt-3 text-sm leading-7 text-text-light md:text-base">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla blandit tellus leo, sit amet bibendum nulla rutrum eget.</p>
+        <h3 class="text-2xl font-semibold md:text-3xl">{{ $project->name }}</h3>
+        <p class="mt-3 text-sm leading-7 text-text-light md:text-base">{{ $project->description }}</p>
         <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href="#" class="btn-sec text-center" title="Consulter le cahier des charges">Cahier des charges</a>
-            <a href="#" class="btn-sec text-center" title="Consulter le projet">Lien vers le projet</a>
-            <a href="#" class="btn-sec text-center" title="Consulter le dépôt du projet">Repo</a>
+            @if ($project->brief_url)
+                <a href="{{ $project->brief_url }}" target="_blank" rel="noopener noreferrer" class="btn-sec text-center" title="Consulter le cahier des charges">Cahier des charges</a>
+            @endif
+            @foreach ($links as $link)
+                <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="btn-sec text-center" title="Consulter {{ $link['label'] }}">{{ $link['label'] }}</a>
+            @endforeach
         </div>
         <div class="mt-8">
             <label for="comment-{{ $identifier }}" class="mb-3 block text-base font-semibold">Commentaire du projet</label>
@@ -18,7 +26,7 @@
         </div>
     </div>
 
-    <aside class="flex justify-between flex-col gap-5 self-stretch rounded-2xl border border-neutral-200 bg-white p-5 lg:p-6">
+    <aside class="flex flex-col justify-between gap-5 self-stretch rounded-2xl border border-neutral-200 bg-white p-5 lg:p-6">
         <div>
             <h4 class="text-2xl font-semibold">Évaluation du projet</h4>
             <p class="mt-1 text-sm leading-6 text-text-light">Attribuez une note au travail présenté par l'étudiant.</p>
@@ -30,7 +38,5 @@
                 <span class="text-xl font-medium text-text-light">/20</span>
             </div>
         </div>
-
     </aside>
-
 </div>
