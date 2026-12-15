@@ -35,4 +35,9 @@ class Contact extends Model
     {
         return $this->belongsToMany(Attendance::class, 'attendances', 'contact_id', 'jiri_id');
     }
+
+    public function implementations(): HasMany
+    {
+        return $this->hasMany(Implementation::class);
+    }
 }

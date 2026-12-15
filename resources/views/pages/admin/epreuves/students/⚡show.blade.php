@@ -1,77 +1,97 @@
 <?php
 
+use App\Models\Assignment;
 use App\Models\Contact;
 use App\Models\Jiri;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-new #[Layout('layouts::admin', ['title' => 'Evaluations de Seren'])] class extends Component {
+new #[Layout('layouts::admin', ['title' => 'Évaluation'])]
+class extends Component {
+
     public Jiri $jiri;
     public Contact $student;
+    public Contact $evaluator;
 
-    public function mount(Jiri $jiri, Contact $student): void
+    public function mount(Jiri $jiri, Contact $student, Contact $evaluator): void
     {
-        $this->jiri = $jiri;
-        $this->student = $student;
+        $this->jiri = auth()->user()->jiris()->findOrFail($jiri->id);
+        $this->student = $this->jiri->evaluated()->findOrFail($student->id);
+        $this->evaluator = $this->jiri->evaluators()->findOrFail($evaluator->id);
+    }
+
+    #[Computed]
+    public function implementations()
+    {
+        return $this->student
+            ->implementations()
+            ->whereHas('assignment', function ($query) {
+                $query->where('jiri_id', $this->jiri->id); // il faut trouver le jiri car un etud peut avoir plusieur participer plusieur fois et vu que dans la table implementation ya pas de jiri id, in y accedepuis depuis la colone assignment
+            })
+            ->get();
+    }
+
+    #[Computed]
+    public function assignments()
+    {
+        return Assignment::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->with('project')
+            ->get()
+            ->sortBy('project.name');
+    }
+
+    #[Computed]
+    public function linksByAssignment()
+    {
+        return $this->implementations->pluck('links', 'assignment_id');
     }
 };
+
 ?>
 
 <div>
     <div class="pb-8">
-        <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-            <div>
-                <div class="flex items-center gap-3">
-                    <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }} {{ $student->firstname }} {{ $student->lastname }}</h1>
-                    <div x-data>
-                        <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })"  title="Changer d'étudiant">
-                            <x-svg.up-down-arrow />
-                        </button>
-                    </div>
-                </div>
-            </div>
+        <div class="flex items-center gap-3">
+            <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }} {{ $student->firstname }} {{ $student->lastname }}</h1>
+            <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })" title="Changer d'étudiant" aria-label="Changer d'étudiant">
+                <x-svg.up-down-arrow/>
+            </button>
         </div>
+        <p class="mt-3 text-sm text-text-light">Évaluation réalisée par {{ $evaluator->firstname }} {{ $evaluator->lastname }}</p>
     </div>
 
     <section>
         <h2 class="sr-only">{{ __('title.students_projects') }}</h2>
-        <div x-data="{ selectedTab: 'portfolio' }" class="w-full">
-            <x-generic.projects.projects-tab />
+        <div x-data="{ selectedTab: '{{ $this->assignments->pluck('id')->first() }}' }" class="w-full">
+            <div class="overflow-x-auto">
+                <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')" />
+            </div>
             <div class="rounded-b-2xl border border-t-0 border-neutral-200 bg-white p-4 sm:p-6 lg:p-8">
-                <div x-cloak x-show="selectedTab === 'portfolio'" role="tabpanel">
-                    <x-admin.projects.tabpannel title="Portfolio" />
-                </div>
-
-                <div x-cloak x-show="selectedTab === 'reproduction'" role="tabpanel">
-                    <x-admin.projects.tabpannel title="Site reproduction" />
-                </div>
-
-                <div x-cloak x-show="selectedTab === 'vm'" role="tabpanel">
-                    <x-admin.projects.tabpannel title="Le Vieux Moulin" />
-                </div>
+                @forelse ($this->assignments as $assignment)
+                    <div x-cloak x-show="selectedTab === '{{ $assignment->id }}'" role="tabpanel">
+                        <x-admin.projects.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" :evaluator="$evaluator" />
+                    </div>
+                @empty
+                    <p class="text-sm text-text-light">Aucun devoir associé à cette épreuve.</p>
+                @endforelse
             </div>
         </div>
     </section>
-    <section class=" mt-8  rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 lg:p-8">
+
+    <section class="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 lg:p-8">
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
             <div class="flex min-w-0 flex-col gap-4">
                 <div>
                     <h2 class="text-xl font-semibold text-neutral-900 sm:text-2xl">Impression générale</h2>
-                    <p class="mt-2 text-sm leading-6 text-text-light">Appréciation générale des compétences de l'étudiant, attribuée indépendamment des notes de ses projets.</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="text-3xl font-semibold text-main-red">12/20</span>
-                </div>
+                    <p class="mt-2 text-sm leading-6 text-text-light">Appréciation générale des compétences de l'étudiant, attribuée indépendamment des notes de ses projets.</p></div>
+                <span class="text-3xl font-semibold text-main-red">0/20</span>
             </div>
-
-            <div class="flex min-w-0 flex-col gap-3 pt-5 lg:pl-10 lg:pt-0">
+            <div class="flex min-w-0 flex-col gap-3 lg:pl-10">
                 <h3 class="text-base font-semibold">Commentaire général</h3>
-
-                <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">
-                    Un très gentil commentaire nicee.
-                </p>
+                <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">Aucun commentaire enregistré.</p>
             </div>
-
         </div>
     </section>
 </div>

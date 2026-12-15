@@ -6,31 +6,34 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use App\Models\Implementation;
 
 new class extends Component {
 
     public bool $open = false;
     public string $jiriId;
     public Contact $student;
-    public array $links = []; // declaration et initialisation de la propriété
+    public array $links = []; // déclaration et initialisation de la propriété
 
     public function mount(): void
     {
-        $this->student = new Contact(); //initialise un objet Contact vide
+        $this->student = new Contact(); // initialise un objet Contact vide
     }
 
     #[On('open-edit-implementation')]
     public function open(string $studentId): void
     {
-        $jiri = auth()->user()->jiris()->findOrFail($this->jiriId); //le jiri en question
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiriId); // le jiri en question
 
-        $this->student = $jiri->evaluated()->findOrFail($studentId); // l'elève en question qui appartient au jiri
+        $this->student = $jiri->evaluated()->findOrFail($studentId); // l'élève en question qui appartient au jiri
 
-        foreach ($this->assignments as $assignment) { // pour chaque devoirs
-            $links = DB::table('implementations') //preparation d'une requete SQL sur la table des implementations
-                ->where('contact_id', $this->student->id) //on cherche l'étudiant sélectionné.
-                ->where('assignment_id', $assignment->id) // le devoir qui vient de la boucle
-                ->value('links'); //execute la requete et recup directement (?)
+        $this->links = []; // réinitialise les liens pour ne pas conserver ceux de l'étudiant précédent
+
+        foreach ($this->assignments as $assignment) { // pour chaque devoir
+            $links = DB::table('implementations') // préparation d'une requête SQL sur la table des implementations
+            ->where('contact_id', $this->student->id) // on cherche l'étudiant sélectionné
+            ->where('assignment_id', $assignment->id) // le devoir qui vient de la boucle
+            ->value('links'); // exécute la requête et récupère directement la valeur de la colonne links
 
             $this->links[$assignment->id] = [];
 
@@ -53,7 +56,7 @@ new class extends Component {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
         return DB::table('assignments')
-            ->join('projects', 'projects.id', '=', 'assignments.project_id') // on a besoin d'une jointure car le nom du projet ne se trouve pas dans assignement
+            ->join('projects', 'projects.id', '=', 'assignments.project_id') // on a besoin d'une jointure car le nom du projet ne se trouve pas dans assignment
             ->where('assignments.jiri_id', $jiri->id) // le jiri en question
             ->select('assignments.id', 'projects.name')
             ->get();
@@ -85,17 +88,17 @@ new class extends Component {
         ]);
 
         foreach ($this->assignments as $assignment) {
-            $links = array_values($this->links[$assignment->id]);
+            $links = array_values($this->links[$assignment->id]); // réindexe le tableau des liens
 
             $conditions = [
                 'contact_id' => $student->id,
                 'assignment_id' => $assignment->id,
-            ];
+            ]; // permet de retrouver l'implémentation de l'étudiant pour ce devoir
 
-            DB::table('implementations')->updateOrInsert(
+            Implementation::updateOrCreate(
                 $conditions,
-                ['links' => json_encode($links)]
-            );
+                ['links' => $links]
+            ); // crée l'implémentation si elle n'existe pas, sinon met à jour ses liens
         }
 
         $this->close();

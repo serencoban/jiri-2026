@@ -1,20 +1,65 @@
 <?php
 
+use App\Enums\EnumsAttendanceRole;
+use App\Models\Assignment;
+use App\Models\Attendance;
 use App\Models\Contact;
 use App\Models\Jiri;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
-new #[Layout('layouts::evaluators', ['title' => 'Evaluations de Seren'])] class extends Component {
+new #[Layout('layouts::evaluators', ['title' => 'Évaluation'])] class extends Component {
+
     public Jiri $jiri;
     public Contact $student;
+    public Contact $evaluator;
 
-    public function mount(Jiri $jiri, Contact $student): void
+    #[Locked]
+    public string $token;
+
+    public function mount(Contact $student): void
     {
-        $this->jiri = $jiri;
-        $this->student = $student;
+        $this->token = request()->query('token', '');
+
+        $attendance = Attendance::query()
+            ->where('token', $this->token)
+            ->where('role', EnumsAttendanceRole::Evaluator->value)
+            ->firstOrFail();
+
+        $this->jiri = $attendance->jiri;
+        $this->evaluator = $attendance->contact;
+        $this->student = $this->jiri->evaluated()->findOrFail($student->id);
+    }
+
+    #[Computed]
+    public function assignments()
+    {
+        return Assignment::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->with('project')
+            ->get();
+    }
+
+    #[Computed]
+    public function implementations()
+    {
+        return $this->student
+            ->implementations()
+            ->whereHas('assignment', function ($query) {
+                $query->where('jiri_id', $this->jiri->id);
+            })
+            ->get();
+    }
+
+    #[Computed]
+    public function linksByAssignment()
+    {
+        return $this->implementations->pluck('links', 'assignment_id');
     }
 };
+
 ?>
 
 <div class="space-y-6">
@@ -25,20 +70,18 @@ new #[Layout('layouts::evaluators', ['title' => 'Evaluations de Seren'])] class 
 
     <section>
         <h2 class="sr-only">{{ __('title.students_projects') }}</h2>
-        <div x-data="{ selectedTab: 'portfolio' }" class="w-full min-w-0">
+        <div x-data="{ selectedTab: '{{ $this->assignments->pluck('id')->first() }}' }" class="w-full min-w-0">
             <div class="overflow-x-auto">
-                <x-generic.projects.projects-tab />
+                <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')" />
             </div>
             <div class="rounded-b-2xl border border-t-0 border-neutral-200 bg-white p-4 sm:p-6 lg:p-8">
-                <div x-cloak x-show="selectedTab === 'portfolio'" role="tabpanel">
-                    <x-evaluation.students.tabpannel title="Portfolio" identifier="portfolio" :weight="30" />
-                </div>
-                <div x-cloak x-show="selectedTab === 'reproduction'" role="tabpanel">
-                    <x-evaluation.students.tabpannel title="Site reproduction" identifier="reproduction" :weight="20" />
-                </div>
-                <div x-cloak x-show="selectedTab === 'vm'" role="tabpanel">
-                    <x-evaluation.students.tabpannel title="Le Vieux Moulin" identifier="vm" :weight="30" />
-                </div>
+                @forelse ($this->assignments as $assignment)
+                    <div x-cloak x-show="selectedTab === '{{ $assignment->id }}'" role="tabpanel">
+                        <x-evaluation.students.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" />
+                    </div>
+                @empty
+                    <p class="text-sm text-text-light">Aucun devoir associé à cette épreuve.</p>
+                @endforelse
             </div>
         </div>
     </section>
@@ -87,5 +130,4 @@ new #[Layout('layouts::evaluators', ['title' => 'Evaluations de Seren'])] class 
             <button type="button" class="btn-main w-full sm:w-auto" title="Sauvegarder l'évaluation de l'étudiant">Sauvegarder</button>
         </div>
     </section>
-
 </div>
