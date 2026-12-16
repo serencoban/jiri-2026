@@ -26,6 +26,7 @@ new #[Layout('layouts::admin')] class extends Component {
     #[On('contact-added')]
     #[On('contact-removed')]
     #[On('assignment-added')]
+    #[On('assignment-removed')]
     public function refreshJiri(): void
     {
         $this->jiri->refresh();
@@ -318,6 +319,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 <x-generic.projects.card-project
                     :project="$project"
                     :weighting="$project->pivot->weight"
+                    :jiri-id="$jiri->id"
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">

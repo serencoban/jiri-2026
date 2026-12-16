@@ -1,6 +1,7 @@
 @props([
     'project',
     'weighting' => null,
+    'jiriId'=> null,
 ])
 
 <div class="relative flex flex-col h-full p-5 bg-white border border-neutral-200 rounded-2xl">
@@ -14,10 +15,11 @@
             @endif
         </div>
         <div class="shrink-0">
-            <livewire:generic.btn.actions
-                type="project"
-                :id="$project->id"
-            />
+            @if ($jiriId !== null)
+                <livewire:generic.btn.assignment-actions :id="$project->id" :jiri-id="$jiriId" />
+            @else
+                <livewire:generic.btn.actions type="project" :id="$project->id" />
+            @endif
         </div>
     </div>
     <p class="mb-5 text-sm leading-6 text-text-light">{{ $project->description }}</p>
