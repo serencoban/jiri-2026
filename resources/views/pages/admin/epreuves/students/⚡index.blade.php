@@ -109,7 +109,7 @@ class extends Component {
                     </div>
 
                     <ul class="space-y-3">
-                        @foreach ($this->assignments as $assignment)
+                        @forelse ($this->assignments as $assignment)
                             <li class="flex items-center justify-between gap-4">
                                 <span class="text-sm text-text-light">{{ $assignment->project->name }}</span>
                                 <span class="text-sm font-semibold">{{ $assignment->weight }} %</span>
