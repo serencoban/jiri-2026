@@ -37,7 +37,7 @@
                 <x-svg.up-down-arrow />
             </button>
         </div>
-        <div class="border-t border-neutral-200 pt-5">
+        <div class=" pt-5">
             <span class="block text-sm text-text-light">Note du projet</span>
             <span class="mt-2 block text-3xl font-semibold text-main-red">0/20</span>
         </div>

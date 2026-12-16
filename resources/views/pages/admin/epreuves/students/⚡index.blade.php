@@ -114,9 +114,7 @@ class extends Component {
                                 <span class="text-sm text-text-light">{{ $assignment->project->name }}</span>
                                 <span class="text-sm font-semibold">{{ $assignment->weight }} %</span>
                             </li>
-                        @empty
-                            <li class="text-sm text-text-light">Aucun devoir associé.</li>
-                        @endforelse
+                        @endforeach
 
                         <li class="flex items-center justify-between gap-4">
                             <span class="text-sm text-text-light">Impression générale</span>
