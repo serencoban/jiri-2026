@@ -34,6 +34,7 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
             ->paginate(6);
     }
     #[On('item-deleted')]
+    #[On('project-created')]
     public function refreshList(): void
     {
         $this->resetPage();
