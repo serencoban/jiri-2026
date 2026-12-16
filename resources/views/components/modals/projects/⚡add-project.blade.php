@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Project;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -44,7 +43,7 @@ new class extends Component
             'tasks.*' => ['required', 'string', 'max:255'],
         ]);
 
-        $project = Project::create([
+        $project = auth()->user()->projects()->create([
             'name' => $validated['name'],
             'description' => $validated['description'],
             'brief_url' => $validated['brief_url'],
@@ -52,7 +51,7 @@ new class extends Component
 
         foreach ($validated['tasks'] as $task) {
             $project->tasks()->create([
-                'label'=> $task,
+                'label' => $task,
             ]);
         }
 
