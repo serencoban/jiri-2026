@@ -24,13 +24,14 @@ new #[Layout('layouts::admin')] class extends Component {
     }
 
     #[On('contact-added')]
-    #[On('contact-updated')]
+    #[On('contact-removed')]
+    #[On('assignment-added')]
     public function refreshJiri(): void
     {
         $this->jiri->refresh();
         $this->jiri->unsetRelations();
 
-        unset($this->evaluated, $this->evaluators);
+        unset($this->evaluated, $this->evaluators, $this->projects);
     }
 
     #[Computed]

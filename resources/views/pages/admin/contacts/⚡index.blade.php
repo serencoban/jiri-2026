@@ -35,9 +35,12 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
             ->paginate(10);
     }
     #[On('item-deleted')]
+    #[On('contact-created')]
     public function refreshList(): void
     {
         $this->resetPage();
+
+        unset($this->contacts);
     }
 };
 

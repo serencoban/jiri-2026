@@ -50,6 +50,8 @@ new class extends Component
         ]);
 
         $this->open = false;
+
+        $this->dispatch('contact-created');
     }
 };
 ?>
