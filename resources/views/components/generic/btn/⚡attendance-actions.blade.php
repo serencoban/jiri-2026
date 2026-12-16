@@ -13,7 +13,7 @@ new class extends Component {
     {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
         $jiri->contacts()->detach($this->id);
-        $this->dispatch('contact-updated');
+        $this->dispatch('contact-removed');
     }
 
     public function edit(): void
