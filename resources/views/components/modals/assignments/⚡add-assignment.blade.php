@@ -70,6 +70,16 @@ new class extends Component {
             ];
         }
 
+        $existingWeight = $jiri->projects()->sum('assignments.weight');
+
+        $newWeight = array_sum(array_column($projects, 'weight'));
+
+        if ($existingWeight + $newWeight > 100) {
+            $this->addError('selectedProjects', __('validation.total_weight'));
+
+            return;
+        }
+
         $jiri->projects()->attach($projects);
 
         $this->reset('search', 'selectedProjects', 'weights');
