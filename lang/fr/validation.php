@@ -198,6 +198,9 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'weights.*' => 'pondération',
+        'projectWeights.*' => 'pondération',
+    ],
 
 ];
