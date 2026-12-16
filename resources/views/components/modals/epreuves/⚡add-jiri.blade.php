@@ -127,6 +127,22 @@ new class extends Component
             'selectedProjects' => ['array'],
         ]);
 
+        $totalWeight = 0;
+
+        foreach ($this->selectedProjects as $projectId) {
+            $this->validate([
+                'projectWeights.' . $projectId => ['required', 'numeric', 'min:1', 'max:100'],
+            ]);
+
+            $totalWeight += $this->projectWeights[$projectId];
+        }
+
+        if ($totalWeight > 100) {
+            $this->addError('selectedProjects', __('validation.total_weight'));
+
+            return;
+        }
+
         DB::transaction(function () {
             $slug = Str::slug($this->name);
             $number = 2;
@@ -165,11 +181,13 @@ new class extends Component
             }
 
             $projects = [];
+
             foreach ($this->selectedProjects as $projectId) {
                 $projects[$projectId] = [
-                    'weight' => $this->projectWeights[$projectId] ?? 0,
+                    'weight' => $this->projectWeights[$projectId],
                 ];
             }
+
             if ($projects) {
                 $jiri->projects()->attach($projects);
             }
@@ -338,29 +356,28 @@ new class extends Component
                 <span class="text-sm text-text-light">Sélectionnez les projets</span>
                 <span class="shrink-0 text-sm font-medium">{{ count($selectedProjects) }} sélectionné(s)</span>
             </div>
-
             <div class="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
                 @forelse ($this->projects as $project)
-                    <div class="rounded-xl border border-neutral-200 p-4">
+                    <div wire:key="project-{{ $project->id }}" class="rounded-xl border border-neutral-200 p-4">
                         <label class="flex cursor-pointer items-start gap-3">
                             <input type="checkbox" wire:model.live="selectedProjects" value="{{ $project->id }}" class="mt-1 h-4 w-4 shrink-0">
                             <div class="min-w-0 flex-1">
                                 <span class="block font-medium">{{ $project->name }}</span>
                                 @if ($project->description)
-                                    <span class="mt-1 block text-sm text-text-light">
-                                        {{ $project->description }}
-                                    </span>
+                                    <span class="mt-1 block text-sm text-text-light">{{ $project->description }}</span>
                                 @endif
                             </div>
                         </label>
-
                         @if (in_array($project->id, $selectedProjects))
                             <div class="mt-4 border-t border-neutral-100 pt-4">
                                 <label for="weight-{{ $project->id }}" class="mb-2 block text-sm text-text-light">Pondération</label>
                                 <div class="flex items-center gap-2">
-                                    <input id="weight-{{ $project->id }}" type="number" min="0" max="100" wire:model="projectWeights.{{ $project->id }}" class="w-24 rounded-lg border border-neutral-200 px-3 py-2 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="0">
+                                    <input id="weight-{{ $project->id }}" type="number" min="1" max="100" wire:model="projectWeights.{{ $project->id }}" class="w-24 rounded-lg border border-neutral-200 px-3 py-2 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="Ex : 30">
                                     <span class="text-sm text-text-light">%</span>
                                 </div>
+                                @error('projectWeights.' . $project->id)
+                                  <p class="mt-2 text-sm text-main-red">{{ $message }}</p>
+                                @enderror
                             </div>
                         @endif
                     </div>
@@ -368,6 +385,10 @@ new class extends Component
                     <p class="py-8 text-center text-sm text-text-light">Aucun projet trouvé.</p>
                 @endforelse
             </div>
+
+            @error('selectedProjects')
+            <p class="mt-4 text-sm text-main-red">{{ $message }}</p>
+            @enderror
         </div>
     @endif
 
