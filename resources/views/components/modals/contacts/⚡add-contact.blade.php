@@ -3,6 +3,7 @@
 use App\Models\Contact;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Str;
 
 new class extends Component
 {
@@ -30,7 +31,17 @@ new class extends Component
             'email' => 'required|email|unique:contacts,email',
         ]);
 
-        Contact::create($validated);
+        $slug = Str::slug($this->firstname . ' ' . $this->lastname);
+        $number = 2;
+
+        while (Contact::where('slug', $slug)->exists()) {
+            $slug = Str::slug($this->firstname . ' ' . $this->lastname) . '-' . $number;
+            $number++;
+        }
+
+        $validated['slug'] = $slug;
+
+        auth()->user()->contacts()->create($validated);
 
         $this->reset([
             'firstname',

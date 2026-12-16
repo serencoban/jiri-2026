@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['firstname', 'lastname', 'email', 'image','user_id'])]
+#[Fillable(['firstname', 'lastname', 'email', 'image', 'user_id', 'slug'])]
 class Contact extends Model
 {
     use HasUuids, HasFactory;
@@ -39,5 +39,10 @@ class Contact extends Model
     public function implementations(): HasMany
     {
         return $this->hasMany(Implementation::class);
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
     }
 }
