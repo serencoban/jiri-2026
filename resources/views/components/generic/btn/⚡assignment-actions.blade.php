@@ -1,6 +1,5 @@
 <?php
 
-use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 new class extends Component {

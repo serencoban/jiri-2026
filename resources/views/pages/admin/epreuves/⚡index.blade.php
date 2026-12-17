@@ -76,6 +76,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
     </div>
 
     <livewire:modals.epreuves.add-jiri />
+    <livewire:modals.delete-item />
 
     <div class="w-full md:table md:table-auto md:rounded-xl md:border md:border-neutral-200">
         <div class="hidden md:table-header-group font-semibold bg-light-white">

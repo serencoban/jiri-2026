@@ -3,7 +3,6 @@
 use App\Models\Contact;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use App\Models\Implementation;
@@ -24,9 +23,7 @@ new class extends Component {
     public function open(string $studentId): void
     {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId); // le jiri en question
-
         $this->student = $jiri->evaluated()->findOrFail($studentId); // l'élève en question qui appartient au jiri
-
         $this->links = []; // réinitialise les liens pour ne pas conserver ceux de l'étudiant précédent
 
         foreach ($this->assignments as $assignment) { // pour chaque devoir

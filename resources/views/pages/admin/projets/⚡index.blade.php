@@ -33,8 +33,10 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
             })
             ->paginate(6);
     }
+
     #[On('item-deleted')]
     #[On('project-created')]
+    #[On('project-updated')]
     public function refreshList(): void
     {
         $this->resetPage();
@@ -62,6 +64,8 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
         </div>
     </div>
     <livewire:modals.projects.add-project />
+    <livewire:modals.projects.edit-project />
+    <livewire:modals.delete-item />
 
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($this->projects as $project)

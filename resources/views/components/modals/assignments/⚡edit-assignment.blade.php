@@ -1,6 +1,5 @@
 <?php
 
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 

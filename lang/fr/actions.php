@@ -13,5 +13,7 @@ return [
     'create_contact'=>'Créer le contact',
     'create_project'=>'Créer le projet',
     'send_invitation'=>'Envoyer l‘invitation',
-    'search'=>'Chercher'
+    'search'=>'Chercher',
+    'edit_project' => 'Modifier le projet',
+    'update_project' => 'Enregistrer les modifications',
 ];
