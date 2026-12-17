@@ -27,6 +27,7 @@ new #[Layout('layouts::admin')] class extends Component {
     #[On('contact-removed')]
     #[On('assignment-added')]
     #[On('assignment-removed')]
+    #[On('assignment-updated')]
     public function refreshJiri(): void
     {
         $this->jiri->refresh();
@@ -328,5 +329,6 @@ new #[Layout('layouts::admin')] class extends Component {
             @endforelse
         </div>
         <livewire:modals.assignments.add-assignment :jiri-id="$jiri->id" />
+        <livewire:modals.assignments.edit-assignment :jiri-id="$jiri->id" />
     </section>
 </div>
