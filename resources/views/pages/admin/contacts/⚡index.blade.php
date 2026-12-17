@@ -66,6 +66,7 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
         </div>
     </div>
     <livewire:modals.contacts.add-contact />
+    <livewire:modals.delete-item />
 
     <div class="w-full md:table md:table-auto md:rounded-xl md:border md:border-neutral-200">
         <div class="hidden md:table-header-group font-semibold bg-light-white">

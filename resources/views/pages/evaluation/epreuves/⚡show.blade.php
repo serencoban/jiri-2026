@@ -7,7 +7,6 @@ use App\Models\Contact;
 use App\Models\Jiri;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 new #[Layout('layouts::evaluators', ['title' => 'Évaluation'])] class extends Component {
@@ -15,8 +14,6 @@ new #[Layout('layouts::evaluators', ['title' => 'Évaluation'])] class extends C
     public Jiri $jiri;
     public Contact $student;
     public Contact $evaluator;
-
-    #[Locked]
     public string $token;
 
     public function mount(Contact $student): void
