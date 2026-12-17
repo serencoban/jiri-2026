@@ -36,6 +36,7 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
     }
     #[On('item-deleted')]
     #[On('contact-created')]
+    #[On('contact-updated')]
     public function refreshList(): void
     {
         $this->resetPage();
@@ -66,6 +67,7 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
         </div>
     </div>
     <livewire:modals.contacts.add-contact />
+    <livewire:modals.contacts.edit-contact />
     <livewire:modals.delete-item />
 
     <div class="w-full md:table md:table-auto md:rounded-xl md:border md:border-neutral-200">
