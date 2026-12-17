@@ -8,6 +8,11 @@ new class extends Component {
     public string $jiriId;
     public string $id;
 
+    public function edit(): void
+    {
+        $this->dispatch('open-edit-assignment', projectId: $this->id);
+    }
+
     public function delete(): void
     {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
@@ -24,6 +29,7 @@ new class extends Component {
     </button>
 
     <div x-cloak x-show="open" x-transition class="absolute right-0 top-full z-50 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
-        <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Retirer ce participant">Retirer</button>
+        <button type="button" wire:click="edit" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Modifier la pondération">Modifier</button>
+        <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Retirer ce devoir">Retirer</button>
     </div>
 </div>
