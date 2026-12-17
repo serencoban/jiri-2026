@@ -16,4 +16,6 @@ return [
     'search'=>'Chercher',
     'edit_project' => 'Modifier le projet',
     'update_project' => 'Enregistrer les modifications',
+    'edit_contact' => 'Modifier le contact',
+    'update_contact' => 'Enregistrer les modifications',
 ];
