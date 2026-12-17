@@ -18,4 +18,6 @@ return [
     'update_project' => 'Enregistrer les modifications',
     'edit_contact' => 'Modifier le contact',
     'update_contact' => 'Enregistrer les modifications',
+    'edit_jiri' => 'Modifier l’épreuve',
+    'update_jiri' => 'Enregistrer les modifications',
 ];

@@ -18,4 +18,6 @@ return [
     'update_project' => 'Save changes',
     'edit_contact' => 'Edit contact',
     'update_contact' => 'Save changes',
+    'edit_jiri' => 'Edit assessment',
+    'update_jiri' => 'Save changes',
 ];

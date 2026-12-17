@@ -31,6 +31,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
     }
 
     #[On('jiri-created')]
+    #[On('jiri-updated')]
     public function refreshJiris(): void
     {
         $this->resetPage();
@@ -76,6 +77,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
     </div>
 
     <livewire:modals.epreuves.add-jiri />
+    <livewire:modals.epreuves.edit-jiri />
     <livewire:modals.delete-item />
 
     <div class="w-full md:table md:table-auto md:rounded-xl md:border md:border-neutral-200">
