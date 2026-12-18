@@ -16,7 +16,7 @@
 <body class="text-text-black">
 <div x-data="{ menuOpen: false }" class="min-h-screen">
 
-    <aside class="hidden md:block fixed top-0 left-0 z-40 w-64 h-full bg-white">
+    <aside class="hidden md:block fixed top-0 left-0 w-64 h-full bg-white">
         <div class="flex flex-col justify-between h-full px-3 py-4 overflow-y-auto border-r border-zinc-200">
             <div>
                 <a class="block mx-auto" href="{{ route('epreuves') }}">

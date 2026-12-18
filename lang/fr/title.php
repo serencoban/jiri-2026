@@ -18,4 +18,10 @@ return [
     'profile_supp'=>'Informations supplémentaires',
     'recent_jiri'=>'Les Jiris les plus récentes',
     'upcoming_jiri'=>'Les Jiris à venir',
+    'impression_title'=>'Impression générale',
+    'general_note'=>'Note générale',
+    'save_jiri'=>'Enregistrement de l‘évaluation',
+    'draft_jiri'=>'Sauvegarder en privé',
+    'send_jiri'=>'Sauvegarder et transmettre',
+    'evaluator'=>'Évaluateur'
 ];

@@ -21,10 +21,10 @@
 
 @layer components{
     .drawer{
-        @apply fixed top-0 right-0 bottom-0 w-[40vw] p-4 bg-neutral-100 shadow overflow-scroll
+        @apply fixed top-0 right-0 bottom-0 w-[40vw] p-4 bg-white shadow overflow-scroll z-100;
     }
     .drawer-btn{
-        @apply hover:fill-black
+        @apply hover:fill-black;
     }
     [x-cloak] {
         display: none !important;

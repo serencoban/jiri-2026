@@ -20,4 +20,9 @@ return [
     'update_contact' => 'Enregistrer les modifications',
     'edit_jiri' => 'Modifier l’épreuve',
     'update_jiri' => 'Enregistrer les modifications',
+    'save'=>'Enregistrer',
+    'finish_jiri'=>'Clôturer l‘épreuve',
+    'continue_jiri'=>'Reprendre l‘épreuve',
+    'pause_jiri'=>'Mettre en pause',
+    'sending'=>'Envoi en cours...'
 ];

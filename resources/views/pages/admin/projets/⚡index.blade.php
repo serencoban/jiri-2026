@@ -49,7 +49,7 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
     <div class="mb-8">
         <div class="mb-6">
             <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.projects_list') }}</h1>
-            <p class="mt-1 text-sm text-text-light">{{ $this->projects->total() }} projet(s)</p>
+            <p class="mt-1 text-sm text-text-light">{{ $this->projects->total() }} @choice('text.assignment_count', $this->projects)</p>
         </div>
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div class="w-full md:max-w-md">
@@ -75,7 +75,7 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
         @empty
             <div class="col-span-full p-8 text-center border border-neutral-200 rounded-2xl">
                 <p class="text-text-light">
-                    Aucun projet trouvé.
+                    {{__('unavailable.project_notfound')}}
                 </p>
             </div>
         @endforelse

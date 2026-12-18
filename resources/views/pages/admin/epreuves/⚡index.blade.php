@@ -59,7 +59,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
         <div class="flex items-end justify-between gap-4 mb-6">
             <div>
                 <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.epreuves') }}</h1>
-                <p class="mt-2 text-sm text-text-light">{{ $this->jiris->total() }} épreuve(s)</p>
+                <p class="mt-2 text-sm text-text-light">{{ $this->jiris->total() }} @choice('text.jiri_count', $this->jiris)</p>
             </div>
         </div>
 

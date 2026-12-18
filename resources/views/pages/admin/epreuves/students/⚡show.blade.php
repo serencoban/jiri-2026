@@ -59,7 +59,6 @@ class extends Component {
                 <x-svg.up-down-arrow/>
             </button>
         </div>
-        <p class="mt-3 text-sm text-text-light">Évaluation réalisée par {{ $evaluator->firstname }} {{ $evaluator->lastname }}</p>
     </div>
 
     <section>
@@ -74,7 +73,7 @@ class extends Component {
                         <x-admin.projects.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" :evaluator="$evaluator" />
                     </div>
                 @empty
-                    <p class="text-sm text-text-light">Aucun devoir associé à cette épreuve.</p>
+                    <p class="text-sm text-text-light">{{__('unavailable.assignment_notfound')}}</p>
                 @endforelse
             </div>
         </div>
@@ -84,13 +83,14 @@ class extends Component {
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
             <div class="flex min-w-0 flex-col gap-4">
                 <div>
-                    <h2 class="text-xl font-semibold text-neutral-900 sm:text-2xl">Impression générale</h2>
-                    <p class="mt-2 text-sm leading-6 text-text-light">Appréciation générale des compétences de l'étudiant, attribuée indépendamment des notes de ses projets.</p></div>
+                    <h2 class="text-xl font-semibold text-neutral-900 sm:text-2xl">{{__('title.impression_title')}}</h2>
+                    <p class="mt-2 text-sm leading-6 text-text-light">{{__('text.impression_desc')}}</p>
+                </div>
                 <span class="text-3xl font-semibold text-main-red">0/20</span>
             </div>
             <div class="flex min-w-0 flex-col gap-3 lg:pl-10">
-                <h3 class="text-base font-semibold">Commentaire général</h3>
-                <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">Aucun commentaire enregistré.</p>
+                <h3 class="text-base font-semibold">{{__('text.general_com')}}</h3>
+                <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">{{__('unavailable.com_notfound')}}</p>
             </div>
         </div>
     </section>

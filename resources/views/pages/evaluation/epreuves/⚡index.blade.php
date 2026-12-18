@@ -68,7 +68,7 @@ class extends Component {
     <div class="flex flex-col gap-6 pb-12 md:flex-row md:items-center md:justify-between md:pb-16 lg:pb-20">
         <h1 class="text-3xl font-semibold md:text-4xl">{{ $jiri->name }}</h1>
         <div class="flex flex-col gap-1 md:text-right">
-            <span class="text-sm text-text-light">Évaluateur</span>
+            <span class="text-sm text-text-light">{{__('title.evaluator')}}</span>
             <p class="text-lg font-semibold">{{ $evaluator->firstname }} {{ $evaluator->lastname }}</p>
         </div>
     </div>
@@ -77,7 +77,7 @@ class extends Component {
         <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
             <div>
                 <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.students_list') }}</h2>
-                <p class="mt-1 text-sm text-text-light">{{ $this->evaluated->count() }} élève(s)</p>
+                <p class="mt-1 text-sm text-text-light">{{ $this->evaluated->count() }} @choice('text.student_count', $this->evaluated)</p>
             </div>
 
             <div class="flex items-center gap-3 md:w-auto">
@@ -102,7 +102,7 @@ class extends Component {
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun élève trouvé.
+                    {{__('unavailable.student_notfound')}}
                 </div>
             @endforelse
         </div>
@@ -113,7 +113,7 @@ class extends Component {
                 <div class="flex items-center gap-3">
                     <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.assignment_list') }}</h2>
                 </div>
-                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} devoir(s)</p>
+                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} @choice ('text.assignment_count', $this->projects)</p>
             </div>
 
             <div class="flex items-center gap-3 md:w-auto">
@@ -134,7 +134,7 @@ class extends Component {
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun devoir trouvé.
+                    {{__('unavailable.assignment_notfound')}}
                 </div>
             @endforelse
         </div>
