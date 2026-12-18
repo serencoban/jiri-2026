@@ -57,8 +57,7 @@ class extends Component {
 
 <div>
     <div class="mb-8 flex items-center gap-3">
-        <h1 class="text-3xl font-semibold md:text-4xl">Résultats
-            de {{ $student->firstname }} {{ $student->lastname }}</h1>
+        <h1 class="text-3xl font-semibold md:text-4xl">Résultats de {{ $student->firstname }} {{ $student->lastname }}</h1>
         <button type="button"
                 @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })"
                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-neutral-100"

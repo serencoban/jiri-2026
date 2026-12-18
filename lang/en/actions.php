@@ -20,4 +20,5 @@ return [
     'update_contact' => 'Save changes',
     'edit_jiri' => 'Edit assessment',
     'update_jiri' => 'Save changes',
+    'save'=>'Save'
 ];

@@ -13,21 +13,21 @@
         <img src="{{ asset('storage/jiri-logo.svg') }}" alt="Logo Jiri" class="mx-auto mb-8 h-12">
         <p class="mb-6 text-sm font-medium text-text-light">{{ $jiri->name }}</p>
         @if($jiri->status === 'paused')
-            <h1 class="text-2xl font-semibold sm:text-3xl">L'épreuve est en pause</h1>
-            <p class="mt-4 leading-relaxed text-text-light">Les évaluations sont temporairement suspendues. Vous pourrez reprendre votre travail dès que l'organisateur aura relancé l'épreuve.</p>
-            <a href="{{ request()->fullUrl() }}" class="btn-main mt-8 inline-flex justify-center" title="Vérifier si l'épreuve a repris">Réessayer</a>
+            <h1 class="text-2xl font-semibold sm:text-3xl">{{__('unavailable.jiri_suspended_title')}}</h1>
+            <p class="mt-4 leading-relaxed text-text-light">{{__('unavailable.jiri_suspended_desc')}}</p>
+            <a href="{{ request()->fullUrl() }}" class="btn-main mt-8 inline-flex justify-center" title="Vérifier si l'épreuve a repris">{{__('unavailable.try_again')}}</a>
 
         @elseif($jiri->status === 'finished')
-            <h1 class="text-2xl font-semibold sm:text-3xl">L'épreuve est terminée</h1>
-            <p class="mt-4 leading-relaxed text-text-light">Les évaluations sont désormais clôturées. Merci pour votre participation et pour le temps consacré aux étudiants.</p>
+            <h1 class="text-2xl font-semibold sm:text-3xl">{{__('unavailable.jiri_finished_title')}}</h1>
+            <p class="mt-4 leading-relaxed text-text-light">{{__('unavailable.jiri_unstarted_desc')}}</p>
 
         @elseif($jiri->status === 'upcoming')
-            <h1 class="text-2xl font-semibold sm:text-3xl">L'épreuve n'a pas encore commencé</h1>
-            <p class="mt-4 leading-relaxed text-text-light">Vous pourrez accéder aux évaluations dès que l'organisateur aura lancé l'épreuve.</p>
-            <a href="{{ request()->fullUrl() }}" class="btn-main mt-8 inline-flex justify-center" title="Vérifier si l'épreuve a commencé">Réessayer</a>
+            <h1 class="text-2xl font-semibold sm:text-3xl">{{__('unavailable.jiri_unstarted_title')}}</h1>
+            <p class="mt-4 leading-relaxed text-text-light">{{__('unavailable.jiri_unstarted_desc')}}</p>
+            <a href="{{ request()->fullUrl() }}" class="btn-main mt-8 inline-flex justify-center" title="Vérifier si l'épreuve a commencé">{{__('unavailable.try_again')}}</a>
 
         @else
-            <h1 class="text-2xl font-semibold sm:text-3xl">L'épreuve est indisponible</h1>
+            <h1 class="text-2xl font-semibold sm:text-3xl">{{__('unavailable.jiri_unavailable')}}</h1>
         @endif
 
     </div>

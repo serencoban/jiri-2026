@@ -187,18 +187,18 @@ new #[Layout('layouts::admin')] class extends Component {
             @if(in_array($jiri->status, ['upcoming', 'ongoing']))
                 <button type="button" wire:click="sendInvitations" wire:loading.attr="disabled" wire:target="sendInvitations" title="{{ __('actions.send_invitation') }}" class="btn-sec disabled:cursor-not-allowed disabled:opacity-50">
                     <span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span>
-                    <span wire:loading wire:target="sendInvitations">Envoi en cours...</span>
+                    <span wire:loading wire:target="sendInvitations">{{__('actions.sending')}}</span>
                 </button>
             @endif
 
             @if($jiri->status === 'ongoing')
-                <button type="button" wire:click="pause" class="btn-sec" title="Mettre l'épreuve en pause">Mettre en pause</button>
+                <button type="button" wire:click="pause" class="btn-sec" title="Mettre l'épreuve en pause">{{__('actions.pause_jiri')}}</button>
             @elseif($jiri->status === 'paused')
-                <button type="button" wire:click="resume" class="btn-main" title="Reprendre l'épreuve">Reprendre l'épreuve</button>
+                <button type="button" wire:click="resume" class="btn-main" title="Reprendre l'épreuve">{{__('actions.continue_jiri')}}</button>
             @endif
 
             @if(in_array($jiri->status, ['ongoing', 'paused']))
-                <button type="button" wire:click="finish" wire:confirm="Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive." class="btn-main" title="Clôturer l'épreuve">Clôturer l'épreuve</button>
+                <button type="button" wire:click="finish" wire:confirm="Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive." class="btn-main" title="Clôturer l'épreuve">{{__('actions.finish_jiri')}}</button>
             @endif
 
         </div>
@@ -208,7 +208,7 @@ new #[Layout('layouts::admin')] class extends Component {
         <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
             <div>
                 <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.students_list') }}</h2>
-                <p class="mt-1 text-sm text-text-light">{{ $this->evaluated->count() }} élève(s)</p>
+                <p class="mt-1 text-sm text-text-light">{{ $this->evaluated->count() }} @choice('text.student_count', $this->evaluated)</p>
             </div>
 
             <div class="flex items-center gap-3 md:w-auto">
@@ -241,7 +241,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun élève trouvé.
+                    {{__('unavailable.student_notfound')}}
                 </div>
             @endforelse
         </div>
@@ -252,7 +252,7 @@ new #[Layout('layouts::admin')] class extends Component {
         <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
             <div>
                 <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.evaluators_list') }}</h2>
-                <p class="mt-1 text-sm text-text-light">{{ $this->evaluators->count() }} évaluateur(s)</p>
+                <p class="mt-1 text-sm text-text-light">{{ $this->evaluators->count() }} @choice('text.evaluator_count', $this->evaluators)</p>
             </div>
 
             <div class="flex items-center gap-3 md:w-auto">
@@ -285,7 +285,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun évaluateur trouvé.
+                    {{__('unavailable.evaluator_notfound')}}
                 </div>
             @endforelse
         </div>
@@ -297,7 +297,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 <div class="flex items-center gap-3">
                     <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.assignment_list') }}</h2>
                 </div>
-                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} devoir(s)</p>
+                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }} @choice('text.assignment_count', $this->projects)</p>
             </div>
 
             <div class="flex items-center gap-3 md:w-auto">
@@ -324,7 +324,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">
-                    Aucun devoir trouvé.
+                    {{__('unavailable.assignment_notfound')}}
                 </div>
             @endforelse
         </div>

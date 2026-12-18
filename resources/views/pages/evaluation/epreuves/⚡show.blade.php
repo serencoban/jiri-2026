@@ -77,7 +77,7 @@ new #[Layout('layouts::evaluators', ['title' => 'Évaluation'])] class extends C
                         <x-evaluation.students.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" />
                     </div>
                 @empty
-                    <p class="text-sm text-text-light">Aucun devoir associé à cette épreuve.</p>
+                    <p class="text-sm text-text-light">{{__('unavailable.assignment_notfound')}}</p>
                 @endforelse
             </div>
         </div>
@@ -87,11 +87,11 @@ new #[Layout('layouts::evaluators', ['title' => 'Évaluation'])] class extends C
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
             <div class="flex flex-col gap-4">
                 <div>
-                    <h2 class="text-xl font-semibold sm:text-2xl">Impression générale</h2>
-                    <p class="mt-2 text-sm leading-6 text-text-light">Attribuez une note reflétant votre appréciation générale des compétences de l'étudiant, indépendamment des notes de ses projets.</p>
+                    <h2 class="text-xl font-semibold sm:text-2xl">{{__('title.impression_title')}}</h2>
+                    <p class="mt-2 text-sm leading-6 text-text-light">{{__('text.impression_desc')}}</p>
                 </div>
                 <div>
-                    <label for="impression-score" class="mb-2 block text-sm font-medium text-text-light">Note générale</label>
+                    <label for="impression-score" class="mb-2 block text-sm font-medium text-text-light">{{__('title.general_note')}}</label>
                     <div class="flex items-center gap-2">
                         <input type="number" id="impression-score" name="impression_score" min="0" max="20" step="0.01" placeholder="0" class="h-12 w-28 rounded-xl border border-neutral-200 px-4 text-2xl font-semibold outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
                         <span class="text-xl font-medium text-text-light">/20</span>
@@ -99,32 +99,32 @@ new #[Layout('layouts::evaluators', ['title' => 'Évaluation'])] class extends C
                 </div>
             </div>
             <div class="flex flex-col gap-3 pt-5 lg:pl-10 lg:pt-0">
-                <label for="global-comment" class="text-base font-semibold">Commentaire général <span class="text-sm font-normal text-text-light">(facultatif)</span></label>
+                <label for="global-comment" class="text-base font-semibold">{{__('text.general_com')}}<span class="text-sm font-normal text-text-light">{{__('text.optional')}}</span></label>
                 <textarea name="global_comment" id="global-comment" rows="6" class="w-full flex-1 resize-y rounded-xl border border-neutral-200 bg-light-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="Votre appréciation générale de l'étudiant..."></textarea>
             </div>
         </div>
     </section>
     <section class="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-        <h2 class="text-xl font-semibold">Enregistrement de l'évaluation</h2>
+        <h2 class="text-xl font-semibold">{{__('title.save_jiri')}}</h2>
         <div class="mt-5 grid gap-3 md:grid-cols-2">
             <label for="private-save" class="flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-200 p-4 transition hover:bg-light-white has-[:checked]:border-main-red has-[:checked]:bg-red-50">
                 <input type="radio" name="save" id="private-save" value="draft" checked class="mt-1 accent-main-red">
                 <div>
-                    <span class="block font-medium">Sauvegarder en privé</span>
-                    <p class="mt-1 text-sm leading-6 text-text-light">Conserver vos notes et commentaires en brouillon sans les transmettre au professeur.</p>
+                    <span class="block font-medium">{{__('title.draft_jiri')}}</span>
+                    <p class="mt-1 text-sm leading-6 text-text-light">{{__('text.jiri_draft_desc')}}</p>
                 </div>
             </label>
             <label for="public-save" class="flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-200 p-4 transition hover:bg-light-white has-[:checked]:border-main-red has-[:checked]:bg-red-50">
                 <input type="radio" name="save" id="public-save" value="submitted" class="mt-1 accent-main-red">
                 <div>
-                    <span class="block font-medium">Sauvegarder et transmettre</span>
-                    <p class="mt-1 text-sm leading-6 text-text-light">Transmettre vos notes et votre impression générale au professeur.</p>
+                    <span class="block font-medium">{{__('title.send_jiri')}}</span>
+                    <p class="mt-1 text-sm leading-6 text-text-light">{{__('text.jiri_send_desc')}}</p>
                 </div>
             </label>
         </div>
 
         <div class="mt-5 flex justify-end">
-            <button type="button" class="btn-main w-full sm:w-auto" title="Sauvegarder l'évaluation de l'étudiant">Sauvegarder</button>
+            <button type="button" class="btn-main w-full sm:w-auto" title="Sauvegarder l'évaluation de l'étudiant">{{__('actions.save')}}</button>
         </div>
     </section>
 </div>
