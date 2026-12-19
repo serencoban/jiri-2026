@@ -33,7 +33,7 @@ new #[Layout('layouts::admin')] class extends Component {
         $this->jiri->refresh();
         $this->jiri->unsetRelations();
 
-        unset($this->evaluated, $this->evaluators, $this->projects);
+        unset($this->evaluated, $this->evaluators, $this->projects, $this->isParticipating);
     }
 
     #[Computed]
@@ -173,6 +173,48 @@ new #[Layout('layouts::admin')] class extends Component {
         $this->jiri->refresh();
         $this->dispatch('toast', message: 'L’épreuve a été clôturée.', type: 'success');
     }
+
+    #[Computed]
+    public function isParticipating(): bool
+    {
+        return $this->jiri->evaluators()
+            ->whereKey(auth()->user()->contact_id)
+            ->exists();
+    }
+
+    public function joinEvaluation(): void
+    {
+        $user = auth()->user();
+        $jiri = $user->jiris()->findOrFail($this->jiri->id);
+        $contact = $user->contact;
+
+        // Associer le contact personnel pour les anciens comptes
+        if (!$contact) {
+            $contact = $user->contacts()->where('email', $user->email)->first();
+
+            if (!$contact) {
+                $this->dispatch('toast', message: __('validation.personal_contact_required'), type: 'error');
+                return;
+            }
+
+            $user->update(['contact_id' => $contact->id,]);
+        }
+
+        if ($jiri->evaluated()->whereKey($contact->id)->exists()) {
+            $this->dispatch('toast', message: __('validation.owner_already_evaluated'), type: 'error');
+            return;
+        }
+
+        if (!$jiri->evaluators()->whereKey($contact->id)->exists()) {
+            $jiri->contacts()->attach($contact->id, [
+                'role' => EnumsAttendanceRole::Evaluator->value,
+                'token' => (string) Str::uuid(),
+            ]);
+        }
+
+        $this->refreshJiri();
+        $this->dispatch('toast', message: __('text.evaluator_joined'), type: 'success');
+    }
 };
 
 ?>
@@ -199,6 +241,10 @@ new #[Layout('layouts::admin')] class extends Component {
 
             @if(in_array($jiri->status, ['ongoing', 'paused']))
                 <button type="button" wire:click="finish" wire:confirm="Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive." class="btn-main" title="Clôturer l'épreuve">{{__('actions.finish_jiri')}}</button>
+            @endif
+
+            @if ($jiri->status === 'ongoing' && !$this->isParticipating)
+                <button type="button" wire:click="joinEvaluation" wire:loading.attr="disabled" class="btn-main">{{ __('actions.participate_evaluation') }}</button>
             @endif
 
         </div>
@@ -277,6 +323,7 @@ new #[Layout('layouts::admin')] class extends Component {
                     :id="$evaluator->id"
                     :image="$evaluator->image"
                     :contact="$evaluator->firstname . ' ' . $evaluator->lastname"
+                    :is-owner="$evaluator->id === auth()->user()->contact_id"
                     seen_count="7"
                     seen_type="élèves"
                     :href="route('evaluators.index', ['jiri' => $jiri, 'evaluator' => $evaluator])"

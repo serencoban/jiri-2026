@@ -15,8 +15,8 @@ class extends Component {
 
     public function mount(Jiri $jiri, Contact $student): void
     {
-        $this->jiri = $jiri;
-        $this->student = $student;
+        $this->jiri = auth()->user()->jiris()->findOrFail($jiri->id);
+        $this->student = $this->jiri->evaluated()->findOrFail($student->id);
     }
 
     #[Computed]

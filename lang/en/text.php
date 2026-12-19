@@ -10,4 +10,7 @@ return[
     'assignment_count'=>'devoir|devoirs',
     'evaluator_count'=>'évaluateur|évaluateurs',
     'jiri_count'=>'jiri|jiris',
+    'evaluator_joined' => 'You are now participating in this assessment.',
+    'your_evaluation' => 'Your evaluation',
+    'you' => 'You',
 ];
