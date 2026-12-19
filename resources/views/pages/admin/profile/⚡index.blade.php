@@ -5,6 +5,12 @@ use Livewire\Component;
 
 new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
 {
+    public function changeLanguage(string $locale): void
+    {
+        abort_unless(in_array($locale, ['fr', 'en']), 400);
+        session()->put('locale', $locale);
+        $this->redirectRoute('profile');
+    }
 };
 
 ?>
@@ -37,10 +43,10 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
                     :info_details="auth()->user()->created_at->format('d/m/Y')"
                 />
                 <div class="flex flex-col gap-3 border-b border-neutral-200 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <span class="text-sm text-neutral-500">Langue</span>
+                    <span class="text-sm text-neutral-500">{{ __('title.language') }}</span>
                     <div class="flex w-fit rounded-lg bg-neutral-100 p-1">
-                        <button type="button" class="rounded-md bg-white px-3 py-1 text-sm font-medium shadow-xs">FR</button>
-                        <button type="button" class="rounded-md px-3 py-1 text-sm text-neutral-500 hover:text-neutral-900">EN</button>
+                        <button type="button" wire:click="changeLanguage('fr')" @class(['rounded-md px-3 py-1 text-sm font-medium', 'bg-white shadow-xs' => app()->getLocale() === 'fr', 'text-neutral-500 hover:text-neutral-900' => app()->getLocale() !== 'fr']) aria-pressed="{{ app()->getLocale() === 'fr' ? 'true' : 'false' }}">FR</button>
+                        <button type="button" wire:click="changeLanguage('en')" @class(['rounded-md px-3 py-1 text-sm font-medium', 'bg-white shadow-xs' => app()->getLocale() === 'en', 'text-neutral-500 hover:text-neutral-900' => app()->getLocale() !== 'en']) aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}">EN</button>
                     </div>
                 </div>
             </div>

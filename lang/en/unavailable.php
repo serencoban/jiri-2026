@@ -12,4 +12,7 @@ return[
     'assignment_notfound'=>'Aucun devoir trouvé.',
     'student_notfound'=>'Aucun élève trouvé.',
     'project_notfound'=>'Aucun projet trouvé.',
+    'evaluator_notfound'=>'Aucun évaluateur trouvé.',
+    'jiri_notfound'=>'Aucun jiri trouvé',
+    'com_notfound'=>'Aucun commentaire enregistré.',
 ];
