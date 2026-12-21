@@ -1,15 +1,12 @@
 @props([
-    'currentStep' => 1
-])
-
-@php
-    $steps = [
+    'currentStep' => 1,
+    'steps' => [
         1 => 'Détails',
         2 => 'Évaluateurs',
         3 => 'Élèves',
         4 => 'Projets',
-    ];
-@endphp
+    ],
+])
 
 <div class="flex justify-between items-center mb-8">
     <ol class="flex">

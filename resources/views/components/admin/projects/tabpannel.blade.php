@@ -4,17 +4,13 @@
     'evaluator',
 ])
 
-@php
-    $project = $assignment->project;
-@endphp
-
 <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3 lg:gap-8">
     <div class="min-w-0 lg:col-span-2">
-        <h3 class="text-2xl font-semibold md:text-3xl">{{ $project->name }}</h3>
-        <p class="mt-2 text-sm leading-6 text-text-light md:text-base">{{ $project->description }}</p>
+        <h3 class="text-2xl font-semibold md:text-3xl">{{ $assignment->project->name }}</h3>
+        <p class="mt-2 text-sm leading-6 text-text-light md:text-base">{{ $assignment->project->description }}</p>
         <div class="mt-6 flex flex-wrap gap-3">
-            @if ($project->brief_url)
-                <a href="{{ $project->brief_url }}" target="_blank" rel="noopener noreferrer" class="btn-sec" title="Consulter le cahier des charges">Cahier des charges</a>
+            @if ($assignment->project->brief_url)
+                <a href="{{ $assignment->project->brief_url }}" target="_blank" rel="noopener noreferrer" class="btn-sec" title="Consulter le cahier des charges">Cahier des charges</a>
             @endif
             @foreach ($links as $link)
                 <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="btn-sec" title="Consulter {{ $link['label'] }}">{{ $link['label'] }}</a>
@@ -34,7 +30,7 @@
                 <span class="mt-1 block text-lg font-semibold">{{ $evaluator->firstname }} {{ $evaluator->lastname }}</span>
             </div>
             <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.evaluators.list', id: '{{ $assignment->jiri_id }}' })" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-neutral-100" title="Changer d'évaluateur" aria-label="Changer d'évaluateur">
-                <x-svg.up-down-arrow />
+                <x-svg.up-down-arrow/>
             </button>
         </div>
         <div class=" pt-5">
