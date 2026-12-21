@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('implementation_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('evaluator_id')->constrained('contacts')->cascadeOnDelete();
-            $table->decimal('score', 2)->nullable();
+            $table->decimal('score', 4, 2)->nullable();
             $table->text('comment')->nullable();
             $table->timestamps();
         });
