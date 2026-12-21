@@ -17,6 +17,7 @@ Route::middleware('auth')->group(function () {
 
     Route::livewire('/epreuves/{jiri}/students/{student}/evaluators/{evaluator}', 'pages::admin.epreuves.students.show')->name('students.show');
     Route::livewire('/epreuves/{jiri}/evaluators/{evaluator}/students/{student}', 'pages::admin.epreuves.evaluators.show')->name('evaluators.show');
+    Route::livewire('/epreuves/{jiri}/students/{student}/evaluators/{evaluator}/edit', 'pages::admin.epreuves.students.edit')->name('evaluations.edit');
 
     Route::post('/send-invitation', [InvitationController::class, 'send'])->name('send-invitation');
 });

@@ -47,20 +47,28 @@ class extends Component {
         return $this->implementations->pluck('links', 'assignment_id');
     }
 
+    #[Computed]
+    public function canEvaluate(): bool
+    {
+        return $this->jiri->status === 'ongoing' && $this->evaluator->id === auth()->user()->contact_id;
+    }
+
 };
 
 ?>
 
 <div>
-    <div class="pb-8">
+    <div class="pb-8 flex justify-between">
         <div class="flex items-center gap-3">
             <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }} {{ $student->firstname }} {{ $student->lastname }}</h1>
-            <button type="button"
-                    @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })"
-                    title="Changer d'évaluateur" aria-label="Changer d'évaluateur">
+            <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })" title="Changer d'étudiant" aria-label="Changer d'étudiant">
                 <x-svg.up-down-arrow/>
             </button>
         </div>
+
+        @if ($this->canEvaluate)
+            <a href="{{ route('evaluations.edit', ['jiri' => $jiri, 'student' => $student, 'evaluator' => $evaluator]) }}" class="btn-main">Modifier l'évaluation</a>
+        @endif
     </div>
 
     <section>
