@@ -3,6 +3,7 @@
     'image',
     'contact',
     'seen_count' => 0,
+    'seen_total' => 0,
     'seen_type' => 'évaluateurs',
     'href',
     'jiriId',
@@ -19,7 +20,7 @@
             @endif
             <img class="mb-3 h-16 w-16 rounded-full object-cover" src="{{ asset('storage/cat3.jpg') }}" alt="Photo de {{ $contact }}">
             <span class="max-w-full truncate text-lg font-semibold">{{ $contact }}</span>
-            <span class="mt-1 text-sm text-text-light">{{ $seen_count }}/10 {{ $seen_type }}</span>
+                <span class="mt-1 text-sm text-text-light">{{ $seen_count }}/{{ $seen_total }} {{ $seen_type }}</span>
         </div>
     </a>
 

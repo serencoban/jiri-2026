@@ -215,6 +215,45 @@ new #[Layout('layouts::admin')] class extends Component {
         $this->refreshJiri();
         $this->dispatch('toast', message: __('text.evaluator_joined'), type: 'success');
     }
+
+    #[Computed]
+    public function evaluations()
+    {
+        return DB::table('scores')
+            ->join('implementations', 'implementations.id', '=', 'scores.implementation_id')
+            ->join('assignments', 'assignments.id', '=', 'implementations.assignment_id')
+            ->where('assignments.jiri_id', $this->jiri->id)
+            ->whereIn('scores.evaluator_id', $this->jiri->evaluators()->pluck('contacts.id'))
+            ->whereIn('implementations.contact_id', $this->jiri->evaluated()->pluck('contacts.id'))
+            ->whereNotNull('scores.score')
+            ->select('scores.evaluator_id', 'implementations.contact_id')
+            ->distinct()
+            ->get();
+    }
+
+    #[Computed]
+    public function evaluatedCountByEvaluator()
+    {
+        return $this->evaluations->countBy('evaluator_id');
+    }
+
+    #[Computed]
+    public function evaluatorCountByEvaluated()
+    {
+        return $this->evaluations->countBy('contact_id');
+    }
+
+    #[Computed]
+    public function studentCount(): int
+    {
+        return $this->jiri->evaluated()->count();
+    }
+
+    #[Computed]
+    public function evaluatorCount(): int
+    {
+        return $this->jiri->evaluators()->count();
+    }
 };
 
 ?>
@@ -279,7 +318,8 @@ new #[Layout('layouts::admin')] class extends Component {
                     :id="$student->id"
                     image="{{ asset('storage/cat3.jpg') }}"
                     :contact="$student->firstname . ' ' . $student->lastname"
-                    seen_count="7"
+                    :seen_count="$this->evaluatorCountByEvaluated->get($student->id, 0)"
+                    :seen_total="$this->evaluatorCount"
                     seen_type="évaluateurs"
                     :href="route('students.index', ['jiri' => $jiri, 'student' => $student])"
                     :jiri-id="$jiri->id"
@@ -324,7 +364,8 @@ new #[Layout('layouts::admin')] class extends Component {
                     :image="$evaluator->image"
                     :contact="$evaluator->firstname . ' ' . $evaluator->lastname"
                     :is-owner="$evaluator->id === auth()->user()->contact_id"
-                    seen_count="7"
+                    :seen_count="$this->evaluatedCountByEvaluator->get($evaluator->id, 0)"
+                    :seen_total="$this->studentCount"
                     seen_type="élèves"
                     :href="route('evaluators.index', ['jiri' => $jiri, 'evaluator' => $evaluator])"
                     :jiri-id="$jiri->id"
