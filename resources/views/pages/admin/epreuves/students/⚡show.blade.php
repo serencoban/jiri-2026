@@ -3,6 +3,7 @@
 use App\Models\Assignment;
 use App\Models\Contact;
 use App\Models\Jiri;
+use App\Models\Score;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -55,6 +56,17 @@ class extends Component {
             && $this->evaluator->user_id === auth()->id()
             && $this->evaluator->id === auth()->user()->contact_id;
     }
+
+    #[Computed]
+    public function scoresByAssignment()
+    {
+        return Score::query()
+            ->where('evaluator_id', $this->evaluator->id)
+            ->whereIn('implementation_id', $this->implementations->pluck('id'))
+            ->with('implementation')
+            ->get()
+            ->keyBy('implementation.assignment_id');
+    }
 };
 
 ?>
@@ -63,13 +75,16 @@ class extends Component {
     <div class="pb-8 flex justify-between">
         <div class="flex items-center gap-3">
             <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.student_evaluation') }} {{ $student->firstname }} {{ $student->lastname }}</h1>
-            <button type="button" @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })" title="Changer d'étudiant" aria-label="Changer d'étudiant">
+            <button type="button"
+                    @click="$dispatch('open-drawer', { form: 'evaluation.students.list', id: '{{ $jiri->id }}' })"
+                    title="Changer d'étudiant" aria-label="Changer d'étudiant">
                 <x-svg.up-down-arrow/>
             </button>
         </div>
 
         @if ($this->canEvaluate)
-            <a href="{{ route('evaluations.edit', ['jiri' => $jiri, 'student' => $student, 'evaluator' => $evaluator]) }}" class="btn-main">Modifier l'évaluation</a>
+            <a href="{{ route('evaluations.edit', ['jiri' => $jiri, 'student' => $student, 'evaluator' => $evaluator]) }}"
+               class="btn-main">Modifier l'évaluation</a>
         @endif
     </div>
 
@@ -78,13 +93,18 @@ class extends Component {
 
         <div x-data="{ selectedTab: '{{ $this->assignments->pluck('id')->first() }}' }" class="w-full">
             <div class="overflow-x-auto">
-                <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')" />
+                <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')"/>
             </div>
 
             <div class="rounded-b-2xl border border-t-0 border-neutral-200 bg-white p-4 sm:p-6 lg:p-8">
                 @forelse ($this->assignments as $assignment)
                     <div x-cloak x-show="selectedTab === '{{ $assignment->id }}'" role="tabpanel">
-                        <x-admin.projects.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" :evaluator="$evaluator" />
+                        <x-admin.projects.tabpannel
+                            :assignment="$assignment"
+                            :links="$this->linksByAssignment->get($assignment->id, [])"
+                            :evaluator="$evaluator"
+                            :score="$this->scoresByAssignment->get($assignment->id)"
+                        />
                     </div>
                 @empty
                     <p class="text-sm text-text-light">{{ __('unavailable.assignment_notfound') }}</p>
