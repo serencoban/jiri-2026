@@ -15,6 +15,7 @@
             <x-admin.students.evaluated-card
                 :contact="$evaluator"
                 :score="$score"
+                :is-owner="$evaluator->id === auth()->user()->contact_id"
                 :href="route('students.show', [
                     'jiri' => $jiri,
                     'student' => $student,

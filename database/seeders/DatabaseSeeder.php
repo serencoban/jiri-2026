@@ -26,6 +26,18 @@ class DatabaseSeeder extends Seeder
             'lastname' => 'Dupont',
             'email' => 'm@d.com',
         ]);
+
+        $contact = $myriam->contacts()->create([
+            'firstname' => $myriam->firstname,
+            'lastname' => $myriam->lastname,
+            'email' => $myriam->email,
+            'slug' => Str::slug($myriam->firstname . ' ' . $myriam->lastname),
+        ]);
+
+        $myriam->contact_id = $contact->id;
+        $myriam->save();
+
+
         $jiriMyriamNames = [
             'Design Web - Juin 2027',
             'Design Web - Aout 2026',
@@ -46,6 +58,17 @@ class DatabaseSeeder extends Seeder
             'lastname' => 'Vilain',
             'email' => 'd@v.com',
         ]);
+
+        $contact = $dominique->contacts()->create([
+            'firstname' => $dominique->firstname,
+            'lastname' => $dominique->lastname,
+            'email' => $dominique->email,
+            'slug' => Str::slug($dominique->firstname . ' ' . $dominique->lastname),
+        ]);
+
+        $dominique->contact_id = $contact->id;
+        $dominique->save();
+
         $jiriDominiqueNames = [
             'Projet Web - Juin 2027',
             'Projet Web - Aout 2026',

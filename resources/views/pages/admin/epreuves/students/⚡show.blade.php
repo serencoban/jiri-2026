@@ -47,6 +47,14 @@ class extends Component {
     {
         return $this->implementations->pluck('links', 'assignment_id');
     }
+
+    #[Computed]
+    public function canEvaluate(): bool
+    {
+        return $this->jiri->status === 'ongoing'
+            && $this->evaluator->user_id === auth()->id()
+            && $this->evaluator->id === auth()->user()->contact_id;
+    }
 };
 
 ?>
@@ -63,17 +71,23 @@ class extends Component {
 
     <section>
         <h2 class="sr-only">{{ __('title.students_projects') }}</h2>
+
         <div x-data="{ selectedTab: '{{ $this->assignments->pluck('id')->first() }}' }" class="w-full">
             <div class="overflow-x-auto">
                 <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')" />
             </div>
+
             <div class="rounded-b-2xl border border-t-0 border-neutral-200 bg-white p-4 sm:p-6 lg:p-8">
                 @forelse ($this->assignments as $assignment)
                     <div x-cloak x-show="selectedTab === '{{ $assignment->id }}'" role="tabpanel">
-                        <x-admin.projects.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" :evaluator="$evaluator" />
+                        @if ($this->canEvaluate)
+                            <x-evaluation.students.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" />
+                        @else
+                            <x-admin.projects.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])" :evaluator="$evaluator" />
+                        @endif
                     </div>
                 @empty
-                    <p class="text-sm text-text-light">{{__('unavailable.assignment_notfound')}}</p>
+                    <p class="text-sm text-text-light">{{ __('unavailable.assignment_notfound') }}</p>
                 @endforelse
             </div>
         </div>

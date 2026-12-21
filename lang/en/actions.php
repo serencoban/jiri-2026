@@ -26,4 +26,6 @@ return [
     'continue_jiri' => 'Resume Jiri',
     'pause_jiri' => 'Pause Jiri',
     'sending' => 'Sending...',
+    'participate_evaluation' => 'Participate in the evaluation',
+
 ];

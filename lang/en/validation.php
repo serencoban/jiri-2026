@@ -169,6 +169,8 @@ return [
     'url' => 'The :attribute field must be a valid URL.',
     'ulid' => 'The :attribute field must be a valid ULID.',
     'uuid' => 'The :attribute field must be a valid UUID.',
+    'owner_contact_email_taken' => 'Your email address already belongs to another contact list.',
+    'owner_already_evaluated' => 'You are already participating in this assessment as a student.',
 
     /*
     |--------------------------------------------------------------------------
