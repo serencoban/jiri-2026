@@ -2,6 +2,7 @@
     'assignment',
     'links' => [],
     'evaluator',
+    'score',
 ])
 
 <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3 lg:gap-8">
@@ -19,7 +20,7 @@
         </div>
         <div class="mt-8">
             <h4 class="mb-3 text-lg font-medium">Commentaire</h4>
-            <p class="w-full rounded-xl border border-neutral-200 bg-light-white p-4 text-text-light">Aucun commentaire enregistré.</p>
+            <p class="w-full rounded-xl border border-neutral-200 bg-light-white p-4 text-text-light">{{ $score->comment ?? __('unavailable.com_notfound') }}</p>
         </div>
     </div>
 
@@ -35,7 +36,7 @@
         </div>
         <div class=" pt-5">
             <span class="block text-sm text-text-light">Note du projet</span>
-            <span class="mt-2 block text-3xl font-semibold text-main-red">0/20</span>
+            <span class="mt-2 block text-3xl font-semibold text-main-red">{{ $score->score ?? '-' }}/20</span>
         </div>
     </aside>
 </div>
