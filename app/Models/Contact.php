@@ -41,6 +41,11 @@ class Contact extends Model
         return $this->hasMany(Implementation::class);
     }
 
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class, 'evaluator_id');
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
