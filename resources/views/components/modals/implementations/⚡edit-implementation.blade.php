@@ -121,7 +121,6 @@ new class extends Component {
                             <input type="text" wire:model="links.{{ $assignment->id }}.{{ $index }}.label" placeholder="Label" aria-label="Label du lien" class="min-w-24 flex-1 rounded-lg border border-neutral-200 p-3 text-sm">
                             <input type="url" wire:model="links.{{ $assignment->id }}.{{ $index }}.url" placeholder="https://..." aria-label="URL du lien" class="min-w-40 flex-[2] rounded-lg border border-neutral-200 p-3 text-sm">
                             <button type="button" wire:click="removeLink({{ $assignment->id }}, {{ $index }})" class="p-3 text-main-red" title="Supprimer le lien" aria-label="Supprimer le lien">✕</button>
-
                         </div>
                     @endforeach
                     <button type="button" wire:click="addLink({{ $assignment->id }})" class="text-sm font-medium text-main-red hover:underline" title="Ajouter un lien">+ Ajouter un lien</button>
