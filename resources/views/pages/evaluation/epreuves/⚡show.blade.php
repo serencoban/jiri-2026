@@ -123,8 +123,7 @@ class extends Component {
                 ]
             );
         }
-
-        session()->flash('success', 'Évaluation enregistrée.');
+        $this->dispatch('toast', message: __('text.evaluation_saved'), type: 'success');
     }
 };
 
@@ -206,10 +205,5 @@ class extends Component {
         <div class="mt-5 flex justify-end">
             <button type="button" wire:click="submit" class="btn-main">{{ __('actions.save') }}</button>
         </div>
-        @if (session('success'))
-            <p class="mt-3 text-sm text-green-600">
-                {{ session('success') }}
-            </p>
-        @endif
     </section>
 </div>

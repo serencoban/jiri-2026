@@ -13,4 +13,5 @@ return[
     'evaluator_joined' => 'You are now participating in this assessment.',
     'your_evaluation' => 'Your evaluation',
     'you' => 'You',
+    'evaluation_saved' => 'Evaluation saved successfully.',
 ];
