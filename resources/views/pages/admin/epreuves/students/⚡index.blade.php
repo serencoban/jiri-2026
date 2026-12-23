@@ -5,6 +5,7 @@ use App\Models\Contact;
 use App\Models\Jiri;
 use App\Models\Score;
 use App\Models\Impression;
+use App\Models\Deliberation;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -15,11 +16,21 @@ new #[Layout('layouts::admin', ['title' => 'Titre $dynamique '])]
 class extends Component {
     public Jiri $jiri;
     public Contact $student;
+    public $delibScore = '';
 
     public function mount(Jiri $jiri, Contact $student): void
     {
         $this->jiri = auth()->user()->jiris()->findOrFail($jiri->id);
         $this->student = $this->jiri->evaluated()->findOrFail($student->id);
+
+        $deliberation = Deliberation::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('student_id', $this->student->id)
+            ->first();
+
+        if ($deliberation) {
+            $this->delibScore = $deliberation->delib_score;
+        }
     }
 
     #[Computed]
@@ -102,6 +113,23 @@ class extends Component {
             $finalScore += $averageImpression * ($this->impressionWeight / 100);
         }
         return round($finalScore, 2);
+    }
+
+    public function saveDeliberation(): void
+    {
+        $this->validate([
+            'delibScore' => ['required', 'numeric', 'min:0', 'max:20', 'decimal:0,2',],
+        ]);
+
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
+        $student = $jiri->evaluated()->findOrFail($this->student->id);
+
+        Deliberation::updateOrCreate(
+            ['jiri_id' => $jiri->id, 'student_id' => $student->id,],
+            ['delib_score' => $this->delibScore]
+        );
+
+        $this->dispatch('toast', message: __('text.deliberation_saved'), type: 'success');
     }
 };
 ?>
@@ -196,18 +224,21 @@ class extends Component {
                 </div>
             </div>
             <div class="flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-                <h2 class="text-lg font-semibold">Cote après délibération</h2>
+                <h2 class="text-lg font-semibold">Cote délibération</h2>
                 <p class="mt-2 text-sm leading-6 text-text-light">Cote définitive attribuée à l'étudiant à la suite de la délibération.</p>
+
                 <div class="mt-6">
                     <label for="adjusted-score" class="mb-2 block text-sm font-medium">Cote définitive</label>
                     <div class="flex items-center gap-3">
-                        <input type="number" id="adjusted-score" name="adjusted_score" min="0" max="20" step="0.01" placeholder="0"
-                               class="h-14 min-w-0 flex-1 rounded-xl border border-neutral-200 px-4 text-3xl font-semibold outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
+                        <input type="number" wire:model="delibScore" id="delib-score" name="delib_score" min="0" max="20" step="0.01" placeholder="0" class="h-14 min-w-0 flex-1 rounded-xl border border-neutral-200 px-4 text-3xl font-semibold outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
                         <span class="text-xl font-medium text-text-light">/20</span>
                     </div>
+                    @error('adjustedScore')
+                    <p class="mt-2 text-sm text-main-red">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="mt-auto pt-6">
-                    <button type="button" class="btn-main w-full" title="Enregistrer la cote après délibération">Enregistrer</button>
+                    <button type="button" wire:click="saveDeliberation" class="btn-main w-full" title="Enregistrer la cote après délibération">{{ __('actions.save') }}</button>
                 </div>
             </div>
         </div>
