@@ -66,23 +66,29 @@ class extends Component {
     }
 
     #[Computed]
-    public function assignments()
-    {
-        return Assignment::query()
-            ->where('jiri_id', $this->jiri->id)
-            ->with('project')
-            ->get();
-    }
-
-    #[Computed]
     public function implementations()
     {
         return $this->student
             ->implementations()
+            ->where('is_excluded', false)
             ->whereHas('assignment', function ($query) {
                 $query->where('jiri_id', $this->jiri->id);
             })
             ->get();
+    }
+
+    #[Computed]
+    public function assignments()
+    {
+        return Assignment::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->whereDoesntHave('implementations', function ($query) {
+                $query->where('contact_id', $this->student->id)
+                    ->where('is_excluded', true);
+            })
+            ->with('project')
+            ->get()
+            ->sortBy('project.name');
     }
 
     #[Computed]

@@ -43,7 +43,8 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
             ->where('evaluator_id', $this->evaluator->id)
             ->whereHas('implementation', function ($query) {
                 $query->whereIn('assignment_id', $this->assignments->pluck('id'))
-                    ->whereIn('contact_id', $this->students->pluck('id'));
+                    ->whereIn('contact_id', $this->students->pluck('id'))
+                    ->where('is_excluded', false);
             })
             ->with('implementation')
             ->get()
@@ -61,6 +62,16 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
             ->where('evaluator_id', $this->evaluator->id)
             ->whereIn('student_id', $this->students->pluck('id'))
             ->pluck('impression_score', 'student_id');
+    }
+
+    public function studentsForAssignment($assignmentId)
+    {
+        return $this->jiri->evaluated()
+            ->whereDoesntHave('implementations', function ($query) use ($assignmentId) {
+                $query->where('assignment_id', $assignmentId)
+                    ->where('is_excluded', true);
+            })
+            ->get();
     }
 };
 
@@ -90,7 +101,7 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
                             :title="$assignment->project->name"
                             :jiri="$jiri"
                             :evaluator="$evaluator"
-                            :students="$this->students"
+                            :students="$this->studentsForAssignment($assignment->id)"
                             :scores="$this->scoresByAssignment->get($assignment->id, collect())"
                         />
                     </div>

@@ -6,6 +6,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use App\Models\Implementation;
+use App\Models\Assignment;
 
 new class extends Component {
 
@@ -22,23 +23,19 @@ new class extends Component {
     #[On('open-edit-implementation')]
     public function open(string $studentId): void
     {
-        $jiri = auth()->user()->jiris()->findOrFail($this->jiriId); // le jiri en question
-        $this->student = $jiri->evaluated()->findOrFail($studentId); // l'élève en question qui appartient au jiri
-        $this->links = []; // réinitialise les liens pour ne pas conserver ceux de l'étudiant précédent
+        $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
+        $this->student = $jiri->evaluated()->findOrFail($studentId);
+        $this->links = [];
 
-        foreach ($this->assignments as $assignment) { // pour chaque devoir
-            $links = DB::table('implementations') // préparation d'une requête SQL sur la table des implementations
-            ->where('contact_id', $this->student->id) // on cherche l'étudiant sélectionné
-            ->where('assignment_id', $assignment->id) // le devoir qui vient de la boucle
-            ->value('links'); // exécute la requête et récupère directement la valeur de la colonne links
+        $implementations = $this->student->implementations()
+            ->whereIn('assignment_id', $this->assignments->pluck('id'))
+            ->get()
+            ->keyBy('assignment_id');
 
-            $this->links[$assignment->id] = [];
-
-            if ($links) {
-                $this->links[$assignment->id] = json_decode($links, true);
-            }
+        foreach ($this->assignments as $assignment) {
+            $this->links[$assignment->id] =
+                $implementations->get($assignment->id)?->links ?? [];
         }
-
         $this->open = true;
     }
 
@@ -52,10 +49,13 @@ new class extends Component {
     {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
-        return DB::table('assignments')
-            ->join('projects', 'projects.id', '=', 'assignments.project_id') // on a besoin d'une jointure car le nom du projet ne se trouve pas dans assignment
-            ->where('assignments.jiri_id', $jiri->id) // le jiri en question
-            ->select('assignments.id', 'projects.name')
+        return Assignment::query()
+            ->where('jiri_id', $jiri->id)
+            ->whereDoesntHave('implementations', function ($query) {
+                $query->where('contact_id', $this->student->id)
+                    ->where('is_excluded', true);
+            })
+            ->with('project')
             ->get();
     }
 
@@ -115,7 +115,7 @@ new class extends Component {
         <div class="max-h-[60vh] space-y-4 overflow-y-auto">
             @forelse ($this->assignments as $assignment)
                 <section class="rounded-xl border border-neutral-200 p-4">
-                    <h3 class="mb-4 text-lg font-semibold">{{ $assignment->name }}</h3>
+                    <h3 class="mb-4 text-lg font-semibold">{{ $assignment->project->name }}</h3>
                     @foreach ($links[$assignment->id] ?? [] as $index => $link)
                         <div class="mb-3 flex flex-wrap items-center gap-2">
                             <input type="text" wire:model="links.{{ $assignment->id }}.{{ $index }}.label" placeholder="Label" aria-label="Label du lien" class="min-w-24 flex-1 rounded-lg border border-neutral-200 p-3 text-sm">
