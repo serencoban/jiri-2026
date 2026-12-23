@@ -79,6 +79,30 @@ class extends Component {
     {
         return 100 - $this->assignments->sum('weight');
     }
+
+    #[Computed]
+    public function finalScore(): ?float
+    {
+        $finalScore = 0;
+
+        foreach ($this->assignments as $assignment) {
+            $scores = $this->scoresByAssignment->get($assignment->id, collect());
+            $average = $scores->avg();
+            if ($average === null) {
+                return null;
+            }
+            $finalScore += $average * ($assignment->weight / 100);
+        }
+
+        if ($this->impressionWeight > 0) {
+            $averageImpression = $this->impressionScores->avg();
+            if ($averageImpression === null) {
+                return null;
+            }
+            $finalScore += $averageImpression * ($this->impressionWeight / 100);
+        }
+        return round($finalScore, 2);
+    }
 };
 ?>
 
@@ -132,7 +156,7 @@ class extends Component {
                 <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <h2 class="text-sm font-medium text-text-light">Cote finale calculée</h2>
-                        <span class="mt-2 block text-4xl font-semibold text-main-red">15,55/20</span>
+                        <span class="mt-2 block text-4xl font-semibold text-main-red">{{ $this->finalScore ?? '-' }}/20</span>
                     </div>
                     <div class="w-full sm:w-56">
                         <label for="weighting" class="mb-2 block text-sm font-medium text-text-light">Scénario de pondération</label>
