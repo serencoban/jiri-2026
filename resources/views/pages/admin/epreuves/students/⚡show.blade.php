@@ -131,7 +131,7 @@ class extends Component {
                     <h2 class="text-xl font-semibold text-neutral-900 sm:text-2xl">{{__('title.impression_title')}}</h2>
                     <p class="mt-2 text-sm leading-6 text-text-light">{{__('text.impression_desc')}}</p>
                 </div>
-                <span class="text-3xl font-semibold text-main-red">{{ $this->impression->impression_score ?? '—' }}/20</span>
+                <span class="text-3xl font-semibold text-main-red">{{ $this->impression->impression_score ?? '-' }}/20</span>
             </div>
             <div class="flex min-w-0 flex-col gap-3 lg:pl-10">
                 <h3 class="text-base font-semibold">{{__('text.general_com')}}</h3>
