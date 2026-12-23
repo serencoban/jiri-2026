@@ -26,5 +26,4 @@ return [
     'continue_jiri'=>'Reprendre l‘épreuve',
     'pause_jiri'=>'Mettre en pause',
     'sending'=>'Envoi en cours...',
-    'participate_evaluation' => 'Participer à l’évaluation',
 ];

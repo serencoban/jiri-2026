@@ -32,7 +32,7 @@ new #[Layout('layouts::admin')] class extends Component {
     {
         $this->jiri->refresh();
         $this->jiri->unsetRelations();
-        unset($this->evaluated, $this->evaluators, $this->projects, $this->isParticipating, $this->evaluations, $this->evaluatedCountByEvaluator, $this->evaluatorCountByEvaluated, $this->studentCount, $this->evaluatorCount);
+        unset($this->evaluated, $this->evaluators, $this->projects, $this->evaluations, $this->evaluatedCountByEvaluator, $this->evaluatorCountByEvaluated, $this->studentCount, $this->evaluatorCount);
     }
 
     #[Computed]
@@ -151,35 +151,7 @@ new #[Layout('layouts::admin')] class extends Component {
         $this->dispatch('toast', message: 'L’épreuve a été clôturée.', type: 'success');
     }
 
-    #[Computed]
-    public function isParticipating(): bool
-    {
-        return $this->jiri->evaluators()
-            ->whereKey(auth()->user()->contact_id)
-            ->exists();
-    }
 
-    public function joinEvaluation(): void
-    {
-        $user = auth()->user();
-        $jiri = $user->jiris()->findOrFail($this->jiri->id);
-        $contact = $user->contact;
-
-        // Associer le contact personnel pour les anciens comptes
-        if (!$contact) {
-            $contact = $user->contacts()->where('email', $user->email)->first();
-
-            if (!$contact) {
-                $this->dispatch('toast', message: __('validation.personal_contact_required'), type: 'error');
-                return;
-            }
-
-            $user->update(['contact_id' => $contact->id,]);
-        }
-
-        $this->refreshJiri();
-        $this->dispatch('toast', message: __('text.evaluator_joined'), type: 'success');
-    }
 
     #[Computed]
     public function evaluations()
@@ -224,45 +196,58 @@ new #[Layout('layouts::admin')] class extends Component {
 ?>
 
 <div>
-    <div class="flex flex-col gap-6 pb-12 md:flex-row md:items-center md:justify-between md:pb-16 lg:pb-20">
-        <h1 class="text-3xl font-semibold md:text-4xl">{{ $jiri->name }}</h1>
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-            @if (in_array($jiri->status, ['upcoming', 'ongoing']))
-                <button type="button" wire:click="sendInvitations" wire:loading.attr="disabled" wire:target="sendInvitations" title="{{ __('actions.send_invitation') }}" class="btn-sec disabled:cursor-not-allowed disabled:opacity-50">
-                    <span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span>
-                    <span wire:loading wire:target="sendInvitations">{{ __('actions.sending') }}</span>
+    <div class="flex flex-col gap-6 pb-12 md:flex-row md:items-center md:justify-between md:pb-16">
+        <div>
+            <div class="text-xs">
+                <x-generic.btn.status :status="$jiri->status" />
+            </div>
+            <h1 class="text-3xl font-semibold md:text-4xl">{{ $jiri->name }}</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            @if ($jiri->status === 'upcoming')
+                <button type="button" wire:click="sendInvitations" wire:loading.attr="disabled" wire:target="sendInvitations" class="btn-main">
+                    <span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span><span wire:loading wire:target="sendInvitations">{{ __('actions.sending') }}</span>
                 </button>
-            @endif
-            @if ($jiri->status === 'ongoing')
-                <button type="button" wire:click="pause" class="btn-sec" title="Mettre l'épreuve en pause">{{ __('actions.pause_jiri') }}</button>
+            @elseif ($jiri->status === 'ongoing')
+                <button type="button" wire:click="pause" class="btn-sec">{{ __('actions.pause_jiri') }}</button>
             @elseif ($jiri->status === 'paused')
-                <button type="button" wire:click="resume" class="btn-main" title="Reprendre l'épreuve">{{ __('actions.continue_jiri') }}</button>
+                <button type="button" wire:click="resume" class="btn-main">{{ __('actions.continue_jiri') }}</button>
             @endif
             @if (in_array($jiri->status, ['ongoing', 'paused']))
-                <button type="button" wire:click="finish" wire:confirm="Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive." class="btn-main" title="Clôturer l'épreuve">{{ __('actions.finish_jiri') }}</button>
-            @endif
-            @if ($jiri->status === 'ongoing' && !$this->isParticipating)
-                <button type="button" wire:click="joinEvaluation" wire:loading.attr="disabled" wire:target="joinEvaluation" class="btn-main">{{ __('actions.participate_evaluation') }}</button>
+                <div class="relative"
+                     x-data="{ open: false }"
+                     @click.outside="open = false"
+                     @keydown.escape.window="open = false">
+                    <button type="button" @click="open = !open" :aria-expanded="open" title="Actions" aria-label="Actions" class="flex h-11 w-11 items-center justify-center rounded-lg border border-neutral-200 bg-white transition hover:bg-light-white">
+                        <x-svg.actions />
+                    </button>
+                    <div x-cloak
+                         x-show="open"
+                         x-transition
+                         class="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg">
+                        @if ($jiri->status === 'ongoing')
+                            <button type="button" wire:click="sendInvitations" wire:loading.attr="disabled" wire:target="sendInvitations" class="block w-full px-4 py-3 text-left text-sm hover:bg-light-white"><span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span><span wire:loading wire:target="sendInvitations">{{ __('actions.sending') }}</span></button>
+                        @endif
+                        <button type="button" wire:click="finish" wire:confirm="Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive." @click="open = false" class="block w-full px-4 py-3 text-left text-sm font-medium text-main-red hover:bg-red-50">
+                            {{ __('actions.finish_jiri') }}
+                        </button>
+                    </div>
+                </div>
             @endif
         </div>
     </div>
 
     <section class="pb-14 md:pb-16 lg:pb-20">
-        <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
-            <div>
-                <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.students_list') }}</h2>
-                <p class="mt-1 text-sm text-text-light">{{ $this->evaluated->count() }}@choice('text.student_count', $this->evaluated->count())</p>
-            </div>
-            <div class="flex items-center gap-3 md:w-auto">
-                <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input id="student-search" placeholder="Rechercher un évalué..." wire:model.live.debounce.300ms="studentSearch"/>
-                </div>
-                <button type="button" @click="$dispatch('open-add-student')" class="btn-main shrink-0">
-                    <span class="sm:hidden">+</span>
-                    <span class="hidden sm:inline">{{ __('actions.add_student') }}</span>
-                </button>
-            </div>
-        </div>
+        <x-admin.epreuves.section-header
+            :title="__('title.students_list')"
+            :count="$this->evaluated->count()"
+            count-label="text.student_count"
+            search-id="student-search"
+            search-model="studentSearch"
+            search-placeholder="Rechercher un évalué..."
+            event="open-add-student"
+            :button-label="__('actions.add_student')"
+        />
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
             @forelse ($this->evaluated as $student)
                 <x-admin.students.card
@@ -287,21 +272,16 @@ new #[Layout('layouts::admin')] class extends Component {
     </section>
 
     <section class="pb-14 md:pb-16 lg:pb-20">
-        <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
-            <div>
-                <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.evaluators_list') }}</h2>
-                <p class="mt-1 text-sm text-text-light">{{ $this->evaluators->count() }}@choice('text.evaluator_count', $this->evaluators->count())</p>
-            </div>
-            <div class="flex items-center gap-3 md:w-auto">
-                <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input id="evaluator-search" placeholder="Rechercher un évaluateur..." wire:model.live.debounce.300ms="evaluatorSearch"/>
-                </div>
-                <button type="button" @click="$dispatch('open-add-evaluator')" class="btn-main shrink-0">
-                    <span class="sm:hidden">+</span>
-                    <span class="hidden sm:inline">{{ __('actions.add_evaluator') }}</span>
-                </button>
-            </div>
-        </div>
+        <x-admin.epreuves.section-header
+            :title="__('title.evaluators_list')"
+            :count="$this->evaluators->count()"
+            count-label="text.evaluator_count"
+            search-id="evaluator-search"
+            search-model="evaluatorSearch"
+            search-placeholder="Rechercher un évaluateur..."
+            event="open-add-evaluator"
+            :button-label="__('actions.add_evaluator')"
+        />
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
             @forelse ($this->evaluators as $evaluator)
                 <x-admin.students.card
@@ -326,25 +306,22 @@ new #[Layout('layouts::admin')] class extends Component {
     </section>
 
     <section class="pb-14 md:pb-16 lg:pb-20">
-        <div class="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
-            <div>
-                <h2 class="text-2xl font-semibold md:text-3xl">{{ __('title.assignment_list') }}</h2>
-                <p class="mt-1 text-sm text-text-light">{{ $this->projects->count() }}@choice('text.assignment_count', $this->projects->count())</p>
-            </div>
-            <div class="flex items-center gap-3 md:w-auto">
-                <div class="min-w-0 flex-1 md:w-80 md:flex-none">
-                    <x-generic.table.table-filter.search-input id="assignment-search" placeholder="Rechercher un devoir..." wire:model.live.debounce.300ms="assignmentSearch"/>
-                </div>
-                <button type="button" @click="$dispatch('open-add-assignment')" class="btn-main shrink-0">
-                    <span class="sm:hidden">+</span>
-                    <span class="hidden sm:inline">{{ __('actions.add_project') }}</span>
-                </button>
-            </div>
-        </div>
-
+        <x-admin.epreuves.section-header
+            :title="__('title.assignment_list')"
+            :count="$this->projects->count()"
+            count-label="text.assignment_count"
+            search-id="assignment-search"
+            search-model="assignmentSearch"
+            search-placeholder="Rechercher un devoir..."
+            event="open-add-assignment"
+            :button-label="__('actions.add_project')"
+        />
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
             @forelse ($this->projects as $project)
-                <x-generic.projects.card-project :project="$project" :weighting="$project->pivot->weight" :jiri-id="$jiri->id"/>
+                <x-generic.projects.card-project
+                    :project="$project"
+                    :weighting="$project->pivot->weight"
+                    :jiri-id="$jiri->id"/>
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">{{ __('unavailable.assignment_notfound') }}</div>
             @endforelse
