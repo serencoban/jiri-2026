@@ -3,10 +3,13 @@
 use App\Models\Assignment;
 use App\Models\Contact;
 use App\Models\Jiri;
+use App\Models\Score;
+use App\Models\Impression;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+
 
 new #[Layout('layouts::admin', ['title' => 'Titre $dynamique '])]
 class extends Component {
@@ -29,6 +32,30 @@ class extends Component {
             })
             ->with('assignment.project')
             ->get();
+    }
+
+    #[Computed]
+    public function scoresByAssignment()
+    {
+        return Score::query()
+            ->whereIn('implementation_id', $this->implementations->pluck('id'))
+            ->whereIn('evaluator_id', $this->evaluators->pluck('id'))
+            ->with('implementation')
+            ->get()
+            ->groupBy('implementation.assignment_id')
+            ->map(function ($scores) {
+                return $scores->pluck('score', 'evaluator_id');
+            });
+    }
+
+    #[Computed]
+    public function impressionScores()
+    {
+        return Impression::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('student_id', $this->student->id)
+            ->whereIn('evaluator_id', $this->evaluators->pluck('id'))
+            ->pluck('impression_score', 'evaluator_id');
     }
 
     #[Computed]
@@ -72,14 +99,29 @@ class extends Component {
                 <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')" :show-impressions="true" />
             </div>
             <div class="rounded-b-2xl border border-t-0 border-neutral-200 bg-white p-4 sm:p-6 lg:p-8">
+
                 @foreach ($this->assignments as $assignment)
                     <div x-cloak x-show="selectedTab === '{{ $assignment->id }}'" role="tabpanel">
-                        <x-admin.students.tabpannel :title="$assignment->project->name" :jiri="$jiri" :student="$student" :evaluators="$this->evaluators" :score="null" />
+                        <x-admin.students.tabpannel
+                            :title="$assignment->project->name"
+                            :jiri="$jiri"
+                            :student="$student"
+                            :evaluators="$this->evaluators"
+                            :scores="$this->scoresByAssignment->get($assignment->id, collect())"
+                        />
                     </div>
                 @endforeach
+
                 <div x-cloak x-show="selectedTab === 'impressions'" role="tabpanel">
-                    <x-admin.students.tabpannel title="Impressions générales" :jiri="$jiri" :student="$student" :evaluators="$this->evaluators" :score="null" />
+                    <x-admin.students.tabpannel
+                        title="Impressions générales"
+                        :jiri="$jiri"
+                        :student="$student"
+                        :evaluators="$this->evaluators"
+                        :scores="$this->impressionScores"
+                    />
                 </div>
+
             </div>
         </div>
     </section>

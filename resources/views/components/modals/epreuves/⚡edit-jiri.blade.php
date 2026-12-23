@@ -9,6 +9,7 @@ new class extends Component
 {
     public bool $open = false;
     public string $jiriId = '';
+
     public string $name = '';
     public string $date = '';
     public string $beginsAt = '';
@@ -21,10 +22,9 @@ new class extends Component
 
         $this->jiriId = $jiri->id;
         $this->name = $jiri->name;
-        $this->date = $jiri->date;
+        $this->date = substr( $jiri->date, 0, 10);
         $this->beginsAt = substr($jiri->begins_at, 0, 5);
         $this->endsAt = substr($jiri->ends_at, 0, 5);
-
         $this->resetValidation();
         $this->open = true;
     }
@@ -38,7 +38,7 @@ new class extends Component
     {
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'date' => ['required', 'date'],
+            'date' => ['required', 'date_format:Y-m-d'],
             'beginsAt' => ['required', 'date_format:H:i'],
             'endsAt' => ['required', 'date_format:H:i', 'after:beginsAt'],
         ]);
@@ -48,11 +48,14 @@ new class extends Component
         $slug = $jiri->slug;
 
         if ($jiri->name !== $this->name) {
-            $slug = Str::slug($this->name);
+            $baseSlug = Str::slug($this->name);
+            $slug = $baseSlug;
             $number = 2;
 
-            while (Jiri::where('slug', $slug)->where('id', '!=', $jiri->id)->exists()) {
-                $slug = Str::slug($this->name) . '-' . $number;
+            while (Jiri::where('slug', $slug)
+                ->where('id', '!=', $jiri->id)
+                ->exists()) {
+                $slug = $baseSlug . '-' . $number;
                 $number++;
             }
         }
@@ -78,38 +81,37 @@ new class extends Component
             <h2 class="text-2xl font-semibold">{{ __('actions.edit_jiri') }}</h2>
             <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900" title="Fermer la fenêtre" aria-label="Fermer la fenêtre">✕</button>
         </div>
+
         <div class="space-y-5">
-            <div>
-                <label for="edit-jiri-name" class="mb-2 block text-sm font-medium">Nom de l'épreuve</label>
-                <input id="edit-jiri-name" type="text" wire:model="name" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="Design Web - Juin 2027">
-                @error('name')
-                <p class="mt-1 text-sm text-main-red">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="edit-jiri-date" class="mb-2 block text-sm font-medium">Date</label>
-                <input id="edit-jiri-date" type="date" wire:model="date" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
-                @error('date')
-                <p class="mt-1 text-sm text-main-red">{{ $message }}</p>
-                @enderror
-            </div>
-
+            <x-generic.form.input
+                label="Nom de l'épreuve"
+                name="name"
+                id="edit-jiri-name"
+                placeholder="Design Web - Juin 2027"
+                wire:model="name"
+            />
+            <x-generic.form.input
+                label="Date"
+                name="date"
+                id="edit-jiri-date"
+                type="date"
+                wire:model="date"
+            />
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="edit-jiri-begins" class="mb-2 block text-sm font-medium">Heure de début</label>
-                    <input id="edit-jiri-begins" type="time" wire:model="beginsAt" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
-                    @error('beginsAt')
-                    <p class="mt-1 text-sm text-main-red">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div>
-                    <label for="edit-jiri-ends" class="mb-2 block text-sm font-medium">Heure de fin</label>
-                    <input id="edit-jiri-ends" type="time" wire:model="endsAt" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
-                    @error('endsAt')
-                    <p class="mt-1 text-sm text-main-red">{{ $message }}</p>
-                    @enderror
-                </div>
+                <x-generic.form.input
+                    label="Heure de début"
+                    name="beginsAt"
+                    id="edit-jiri-begins"
+                    type="time"
+                    wire:model="beginsAt"
+                />
+                <x-generic.form.input
+                    label="Heure de fin"
+                    name="endsAt"
+                    id="edit-jiri-ends"
+                    type="time"
+                    wire:model="endsAt"
+                />
             </div>
         </div>
         <button type="submit" class="btn-main mt-6 w-full">{{ __('actions.update_jiri') }}</button>

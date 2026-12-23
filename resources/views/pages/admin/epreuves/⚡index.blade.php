@@ -5,7 +5,6 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
-use App\Models\Jiri;
 
 new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Component
 {
@@ -13,7 +12,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
 
     public string $jiriSearch = '';
 
-    public function updatedSearch(): void
+    public function updatedJiriSearch(): void
     {
         $this->resetPage();
     }
@@ -32,24 +31,12 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
 
     #[On('jiri-created')]
     #[On('jiri-updated')]
+    #[On('item-deleted')]
     public function refreshJiris(): void
     {
         $this->resetPage();
     }
 
-    public function updateStatus(string $jiriId, string $status): void
-    {
-        $jiri = auth()->user()->jiris()->findOrFail($jiriId);
-
-        $jiri->update([
-            'status' => $status,
-        ]);
-    }
-    #[On('item-deleted')]
-    public function refreshList(): void
-    {
-        $this->resetPage();
-    }
 };
 
 ?>
@@ -59,7 +46,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
         <div class="flex items-end justify-between gap-4 mb-6">
             <div>
                 <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.epreuves') }}</h1>
-                <p class="mt-2 text-sm text-text-light">{{ $this->jiris->total() }} @choice('text.jiri_count', $this->jiris)</p>
+                <p class="mt-2 text-sm text-text-light">{{ $this->jiris->total() }} @choice('text.jiri_count', $this->jiris->total())</p>
             </div>
         </div>
 

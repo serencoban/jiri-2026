@@ -1,12 +1,13 @@
 @props([
     'label',
     'name',
+    'id' => null,
     'type' => 'text',
-    'placeholder' => ''
+    'placeholder' => '',
 ])
 
-<div {{ $attributes->merge(['class' => '']) }}>
-    <label for="{{ $name }}" class="block mb-1 font-medium">
+<div>
+    <label for="{{ $id ?? $name }}" class="block mb-1 font-medium">
         {{ $label }}
     </label>
 
@@ -27,13 +28,14 @@
         </div>
     @else
         <input
-            {{ $attributes }}
+            {{ $attributes->merge([
+                'class' => 'w-full border border-neutral-200 rounded-md py-2 px-3',
+                'value' => old($name),
+            ]) }}
             type="{{ $type }}"
             name="{{ $name }}"
-            id="{{ $name }}"
-            value="{{ old($name) }}"
+            id="{{ $id ?? $name }}"
             placeholder="{{ $placeholder }}"
-            class="w-full border border-neutral-200 rounded-md py-2 px-3"
         >
     @endif
 

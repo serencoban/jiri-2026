@@ -3,6 +3,8 @@
 use App\Models\Assignment;
 use App\Models\Contact;
 use App\Models\Jiri;
+use App\Models\Score;
+use App\Models\Impression;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -33,6 +35,33 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
             ->get()
             ->sortBy('project.name');
     }
+
+    #[Computed]
+    public function scoresByAssignment()
+    {
+        return Score::query()
+            ->where('evaluator_id', $this->evaluator->id)
+            ->whereHas('implementation', function ($query) {
+                $query->whereIn('assignment_id', $this->assignments->pluck('id'))
+                    ->whereIn('contact_id', $this->students->pluck('id'));
+            })
+            ->with('implementation')
+            ->get()
+            ->groupBy('implementation.assignment_id')
+            ->map(function ($scores) {
+                return $scores->pluck('score', 'implementation.contact_id');
+            });
+    }
+
+    #[Computed]
+    public function impressionScores()
+    {
+        return Impression::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('evaluator_id', $this->evaluator->id)
+            ->whereIn('student_id', $this->students->pluck('id'))
+            ->pluck('impression_score', 'student_id');
+    }
 };
 
 ?>
@@ -52,16 +81,29 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
         <h2 class="sr-only">{{ __('title.students_projects') }}</h2>
         <div x-data="{ selectedTab: '{{ $this->assignments->pluck('id')->first() ?: 'impressions' }}' }" class="w-full">
             <div class="overflow-x-auto">
-                <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')" :show-impressions="true" />
+                <x-generic.projects.projects-tab :tabs="$this->assignments->pluck('project.name', 'id')" :show-impressions="true"/>
             </div>
             <div class="rounded-b-2xl border border-t-0 border-neutral-200 bg-white p-4 sm:p-6 lg:p-8">
                 @foreach ($this->assignments as $assignment)
                     <div x-cloak x-show="selectedTab === '{{ $assignment->id }}'" role="tabpanel">
-                        <x-admin.evaluators.tabpannel :title="$assignment->project->name" :jiri="$jiri" :evaluator="$evaluator" :students="$this->students" />
+                        <x-admin.evaluators.tabpannel
+                            :title="$assignment->project->name"
+                            :jiri="$jiri"
+                            :evaluator="$evaluator"
+                            :students="$this->students"
+                            :scores="$this->scoresByAssignment->get($assignment->id, collect())"
+                        />
                     </div>
                 @endforeach
+
                 <div x-cloak x-show="selectedTab === 'impressions'" role="tabpanel">
-                    <x-admin.evaluators.tabpannel title="Impressions générales" :jiri="$jiri" :evaluator="$evaluator" :students="$this->students" />
+                    <x-admin.evaluators.tabpannel
+                        title="Impressions générales"
+                        :jiri="$jiri"
+                        :evaluator="$evaluator"
+                        :students="$this->students"
+                        :scores="$this->impressionScores"
+                    />
                 </div>
             </div>
         </div>
