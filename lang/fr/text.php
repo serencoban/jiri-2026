@@ -13,4 +13,5 @@ return[
     'evaluator_joined' => 'Vous participez désormais à cette épreuve.',
     'your_evaluation' => 'Votre évaluation',
     'you' => 'Vous',
+    'deliberation_saved' => 'La cote après délibération a été enregistrée.',
 ];
