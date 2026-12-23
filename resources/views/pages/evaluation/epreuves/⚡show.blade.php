@@ -185,7 +185,8 @@ class extends Component {
                         <x-evaluation.students.tabpannel :assignment="$assignment" :links="$this->linksByAssignment->get($assignment->id, [])"/>
                     </div>
                 @empty
-                    <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">{{ $this->impression->comment ?? __('unavailable.com_notfound') }}</p>
+                    <p class="text-sm text-text-light">{{ __('unavailable.assignment_notfound') }}
+                    </p>
                 @endforelse
             </div>
         </div>
@@ -202,7 +203,7 @@ class extends Component {
                     <label for="impression-score" class="mb-2 block text-sm font-medium text-text-light">{{__('title.general_note')}}</label>
                     <div class="flex items-center gap-2">
                         <input type="number" wire:model="impressionScore" id="impression-score" name="impression_score" min="0" max="20" step="0.01" placeholder="0" class="h-12 w-28 rounded-xl border border-neutral-200 px-4 text-2xl font-semibold outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
-                        <span class="text-3xl font-semibold text-main-red">{{ $this->impression->impression_score }}/20</span>
+                        <span class="text-3xl font-semibold text-main-red">/20</span>
                     </div>
                 </div>
             </div>

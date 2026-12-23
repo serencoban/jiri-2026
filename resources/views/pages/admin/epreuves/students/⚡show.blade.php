@@ -4,6 +4,7 @@ use App\Models\Assignment;
 use App\Models\Contact;
 use App\Models\Jiri;
 use App\Models\Score;
+use App\Models\Impression;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -67,6 +68,16 @@ class extends Component {
             ->get()
             ->keyBy('implementation.assignment_id');
     }
+
+    #[Computed]
+    public function impression()
+    {
+        return Impression::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('student_id', $this->student->id)
+            ->where('evaluator_id', $this->evaluator->id)
+            ->first();
+    }
 };
 
 ?>
@@ -120,11 +131,11 @@ class extends Component {
                     <h2 class="text-xl font-semibold text-neutral-900 sm:text-2xl">{{__('title.impression_title')}}</h2>
                     <p class="mt-2 text-sm leading-6 text-text-light">{{__('text.impression_desc')}}</p>
                 </div>
-                <span class="text-3xl font-semibold text-main-red">0/20</span>
+                <span class="text-3xl font-semibold text-main-red">{{ $this->impression->impression_score ?? '—' }}/20</span>
             </div>
             <div class="flex min-w-0 flex-col gap-3 lg:pl-10">
                 <h3 class="text-base font-semibold">{{__('text.general_com')}}</h3>
-                <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">{{__('unavailable.com_notfound')}}</p>
+                <p class="flex-1 rounded-xl border border-neutral-200 bg-light-white p-4 text-sm leading-7 text-neutral-700 md:text-base">{{ $this->impression->comment ?? __('unavailable.com_notfound') }}</p>
             </div>
         </div>
     </section>

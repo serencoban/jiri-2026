@@ -1,11 +1,10 @@
 <?php
 
 use App\Enums\EnumsAttendanceRole;
-use App\Models\Contact;
 use App\Models\Jiri;
-use App\Models\Project;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -19,6 +18,7 @@ new class extends Component
     public string $date = '';
     public string $beginsAt = '';
     public string $endsAt = '';
+
     public string $evaluatorSearch = '';
     public string $studentSearch = '';
     public string $projectSearch = '';
@@ -49,12 +49,7 @@ new class extends Component
     public function nextStep(): void
     {
         if ($this->step === 1) {
-            $this->validate([
-                'name' => ['required', 'string', 'max:255'],
-                'date' => ['required', 'date'],
-                'beginsAt' => ['required'],
-                'endsAt' => ['required', 'after:beginsAt'],
-            ]);
+            $this->validate($this->detailsRules());
         }
 
         if ($this->step < 4) {
@@ -62,48 +57,47 @@ new class extends Component
         }
     }
 
+    private function detailsRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'date' => ['required', 'date_format:Y-m-d'],
+            'beginsAt' => ['required', 'date_format:H:i'],
+            'endsAt' => ['required', 'date_format:H:i', 'after:beginsAt'],
+        ];
+    }
+
+    private function contacts(string $search, array $excluded)
+    {
+        return auth()->user()->contacts()
+            ->whereNotIn('id', $excluded)
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('firstname', 'like', '%' . $search . '%')
+                        ->orWhere('lastname', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            })
+            ->orderBy('firstname')->get();
+    }
+
     #[Computed]
     public function evaluators()
     {
-        return Contact::query()
-            ->when($this->selectedStudents, function ($query) {
-                $query->whereNotIn('id', $this->selectedStudents);
-            })
-            ->when($this->evaluatorSearch, function ($query) {
-                $query->where(function ($query) {
-                    $query
-                        ->where('firstname', 'like', '%' . $this->evaluatorSearch . '%')
-                        ->orWhere('lastname', 'like', '%' . $this->evaluatorSearch . '%')
-                        ->orWhere('email', 'like', '%' . $this->evaluatorSearch . '%');
-                });
-            })
-            ->orderBy('firstname')
-            ->get();
+        return $this->contacts($this->evaluatorSearch, $this->selectedStudents);
     }
 
     #[Computed]
     public function students()
     {
-        return Contact::query()
-            ->when($this->selectedEvaluators, function ($query) {
-                $query->whereNotIn('id', $this->selectedEvaluators);
-            })
-            ->when($this->studentSearch, function ($query) {
-                $query->where(function ($query) {
-                    $query
-                        ->where('firstname', 'like', '%' . $this->studentSearch . '%')
-                        ->orWhere('lastname', 'like', '%' . $this->studentSearch . '%')
-                        ->orWhere('email', 'like', '%' . $this->studentSearch . '%');
-                });
-            })
-            ->orderBy('firstname')
-            ->get();
+        return $this->contacts($this->studentSearch, $this->selectedEvaluators);
     }
 
     #[Computed]
     public function projects()
     {
-        return Project::query()
+        return auth()->user()->projects()
             ->when($this->projectSearch, function ($query) {
                 $query->where(function ($query) {
                     $query
@@ -117,57 +111,54 @@ new class extends Component
 
     public function submit(): void
     {
+        $this->validate($this->detailsRules());
         $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'date' => ['required', 'date'],
-            'beginsAt' => ['required'],
-            'endsAt' => ['required', 'after:beginsAt'],
             'selectedEvaluators' => ['array'],
+            'selectedEvaluators.*' => ['uuid', Rule::exists('contacts', 'id')->where('user_id', auth()->id()),],
             'selectedStudents' => ['array'],
+            'selectedStudents.*' => ['uuid', Rule::exists('contacts', 'id')->where('user_id', auth()->id()),],
             'selectedProjects' => ['array'],
+            'selectedProjects.*' => ['uuid', Rule::exists('projects', 'id')->where('user_id', auth()->id()),],
+            'projectWeights' => ['array'],
         ]);
 
         $totalWeight = 0;
-
+        $projects = [];
         foreach ($this->selectedProjects as $projectId) {
             $this->validate([
-                'projectWeights.' . $projectId => ['required', 'numeric', 'min:1', 'max:100'],
+                'projectWeights.' . $projectId => [
+                    'required',
+                    'integer',
+                    'min:1',
+                    'max:100',
+                ],
             ]);
 
             $totalWeight += $this->projectWeights[$projectId];
+            $projects[$projectId] = ['weight' => $this->projectWeights[$projectId],];
         }
 
         if ($totalWeight > 100) {
             $this->addError('selectedProjects', __('validation.total_weight'));
-
             return;
         }
 
-        DB::transaction(function () {
-            $slug = Str::slug($this->name);
+        DB::transaction(function () use ($projects) {
+            $baseSlug = Str::slug($this->name);
+            $slug = $baseSlug;
             $number = 2;
-
             while (Jiri::where('slug', $slug)->exists()) {
-                $slug = Str::slug($this->name) . '-' . $number;
+                $slug = $baseSlug . '-' . $number;
                 $number++;
             }
-            $jiri = auth()->user()->jiris()->create([
-                'name' => $this->name,
-                'date' => $this->date,
-                'begins_at' => $this->beginsAt,
-                'ends_at' => $this->endsAt,
-                'status' => 'upcoming',
-                'slug'=>$slug,
-            ]);
+
+            $jiri = auth()->user()->jiris()->create(['name' => $this->name, 'date' => $this->date, 'begins_at' => $this->beginsAt, 'ends_at' => $this->endsAt, 'status' => 'upcoming', 'slug' => $slug,]);
 
             $evaluators = [];
             foreach ($this->selectedEvaluators as $contactId) {
                 $evaluators[$contactId] = [
                     'role' => EnumsAttendanceRole::Evaluator->value,
                 ];
-            }
-            if ($evaluators) {
-                $jiri->contacts()->attach($evaluators);
             }
 
             $students = [];
@@ -176,46 +167,15 @@ new class extends Component
                     'role' => EnumsAttendanceRole::Evaluated->value,
                 ];
             }
-            if ($students) {
-                $jiri->contacts()->attach($students);
-            }
 
-            $projects = [];
-
-            foreach ($this->selectedProjects as $projectId) {
-                $projects[$projectId] = [
-                    'weight' => $this->projectWeights[$projectId],
-                ];
-            }
-
-            if ($projects) {
-                $jiri->projects()->attach($projects);
-            }
+            $jiri->contacts()->attach($evaluators);
+            $jiri->contacts()->attach($students);
+            $jiri->projects()->attach($projects);
         });
 
-        $this->resetWizard();
-        $this->dispatch('jiri-created');
-    }
-
-    private function resetWizard(): void
-    {
-        $this->reset([
-            'open',
-            'step',
-            'name',
-            'date',
-            'beginsAt',
-            'endsAt',
-            'evaluatorSearch',
-            'studentSearch',
-            'projectSearch',
-            'selectedEvaluators',
-            'selectedStudents',
-            'selectedProjects',
-            'projectWeights',
-        ]);
-
+        $this->reset();
         $this->resetValidation();
+        $this->dispatch('jiri-created');
     }
 };
 
@@ -245,106 +205,31 @@ new class extends Component
 
     @if ($step === 1)
         <div class="space-y-5">
-            <div>
-                <label for="jiri-name" class="mb-2 block text-sm font-medium">Nom de l'épreuve</label>
-                <input id="jiri-name" type="text" wire:model="name" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="Design Web - Juin 2027">
-                @error('name')
-                <p class="mt-1 text-sm text-main-red">
-                    {{ $message }}
-                </p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="jiri-date" class="mb-2 block text-sm font-medium">Date</label>
-                <input id="jiri-date" type="date" wire:model="date" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
-                @error('date')
-                <p class="mt-1 text-sm text-main-red">
-                    {{ $message }}
-                </p>
-                @enderror
-            </div>
-
+            <x-generic.form.input label="Nom de l'épreuve" name="name" id="jiri-name" placeholder="Design Web - Juin 2027" wire:model="name"/>
+            <x-generic.form.input label="Date" name="date" id="jiri-date" type="date" wire:model="date"/>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="jiri-begins" class="mb-2 block text-sm font-medium">Heure de début</label>
-                    <input id="jiri-begins" type="time" wire:model="beginsAt" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
-                    @error('beginsAt')
-                    <p class="mt-1 text-sm text-main-red">
-                        {{ $message }}
-                    </p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="jiri-ends" class="mb-2 block text-sm font-medium">Heure de fin</label>
-                    <input id="jiri-ends" type="time" wire:model="endsAt" class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
-                    @error('endsAt')
-                    <p class="mt-1 text-sm text-main-red">
-                        {{ $message }}
-                    </p>
-                    @enderror
-                </div>
+                <x-generic.form.input label="Heure de début" name="beginsAt" id="jiri-begins-at" type="time" wire:model="beginsAt"/>
+                <x-generic.form.input label="Heure de fin" name="endsAt" id="jiri-ends-at" type="time" wire:model="endsAt"/>
             </div>
         </div>
     @endif
 
     @if ($step === 2)
-        <div>
-            <div class="mb-5">
-                <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="evaluatorSearch" />
-            </div>
-
-            <div class="mb-4 flex items-center justify-between gap-4">
-                <span class="text-sm text-text-light">Sélectionnez les évaluateurs</span>
-                <span class="shrink-0 text-sm font-medium">{{ count($selectedEvaluators) }} sélectionné(s)</span>
-            </div>
-
-            <div class="max-h-[45vh] space-y-2 overflow-y-auto pr-1">
-                @forelse ($this->evaluators as $contact)
-                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 p-3 transition hover:bg-light-white">
-                        <input type="checkbox" wire:model.live="selectedEvaluators" value="{{ $contact->id }}" class="h-4 w-4 shrink-0">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-sm font-semibold text-main-red">
-
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="block font-medium">{{ $contact->firstname }} {{ $contact->lastname }}</span>
-                            <span class="block truncate text-sm text-text-light">{{ $contact->email }}</span>
-                        </div>
-                    </label>
-                @empty
-                    <p class="py-8 text-center text-sm text-text-light">Aucun contact trouvé.</p>
-                @endforelse
-            </div>
-        </div>
+        <x-modals.contacts.selection-list
+            :contacts="$this->evaluators"
+            search-model="evaluatorSearch"
+            selection-model="selectedEvaluators"
+            :selected-count="count($selectedEvaluators)"
+        />
     @endif
 
     @if ($step === 3)
-        <div>
-            <div class="mb-5">
-                <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="studentSearch" />
-            </div>
-            <div class="mb-4 flex items-center justify-between gap-4">
-                <span class="text-sm text-text-light">Sélectionnez les élèves</span>
-                <span class="shrink-0 text-sm font-medium">{{ count($selectedStudents) }} sélectionné(s)</span>
-            </div>
-            <div class="max-h-[45vh] space-y-2 overflow-y-auto pr-1">
-                @forelse ($this->students as $contact)
-                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 p-3 transition hover:bg-light-white">
-                        <input type="checkbox" wire:model.live="selectedStudents" value="{{ $contact->id }}" class="h-4 w-4 shrink-0">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-sm font-semibold text-main-red">
-
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="block font-medium">{{ $contact->firstname }} {{ $contact->lastname }}</span>
-                            <span class="block truncate text-sm text-text-light">{{ $contact->email }}</span>
-                        </div>
-                    </label>
-                @empty
-                    <p class="py-8 text-center text-sm text-text-light">Aucun contact trouvé.</p>
-                @endforelse
-            </div>
-        </div>
+        <x-modals.contacts.selection-list
+            :contacts="$this->students"
+            search-model="studentSearch"
+            selection-model="selectedStudents"
+            :selected-count="count($selectedStudents)"
+        />
     @endif
 
     @if ($step === 4)
@@ -391,8 +276,7 @@ new class extends Component
             @enderror
         </div>
     @endif
-
-    <div class="mt-6 flex items-center gap-3 border-t border-neutral-200 pt-5">
+    <div class="mt-6 flex items-center gap-3 pt-5">
         @if ($step > 1)
             <button type="button" wire:click="previousStep" class="btn-sec flex-1 sm:flex-none">Retour</button>
         @endif
