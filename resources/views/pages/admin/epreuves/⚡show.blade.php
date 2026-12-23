@@ -20,7 +20,7 @@ new #[Layout('layouts::admin')] class extends Component {
 
     public function mount(Jiri $jiri): void
     {
-        $this->jiri = $jiri;
+        $this->jiri = auth()->user()->jiris()->findOrFail($jiri->id);
     }
 
     #[On('contact-added')]
