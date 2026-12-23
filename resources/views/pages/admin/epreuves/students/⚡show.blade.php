@@ -28,8 +28,9 @@ class extends Component {
     {
         return $this->student
             ->implementations()
+            ->where('is_excluded', false)
             ->whereHas('assignment', function ($query) {
-                $query->where('jiri_id', $this->jiri->id); // il faut trouver le jiri car un etud peut avoir plusieur participer plusieur fois et vu que dans la table implementation ya pas de jiri id, in y accedepuis depuis la colone assignment
+                $query->where('jiri_id', $this->jiri->id);
             })
             ->get();
     }
@@ -39,6 +40,10 @@ class extends Component {
     {
         return Assignment::query()
             ->where('jiri_id', $this->jiri->id)
+            ->whereDoesntHave('implementations', function ($query) {
+                $query->where('contact_id', $this->student->id)
+                    ->where('is_excluded', true);
+            })
             ->with('project')
             ->get()
             ->sortBy('project.name');

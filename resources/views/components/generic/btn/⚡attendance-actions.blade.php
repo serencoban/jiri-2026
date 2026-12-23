@@ -19,6 +19,11 @@ new class extends Component {
     {
         $this->dispatch('open-edit-implementation', studentId: $this->id);
     }
+
+    public function editAssignments(): void
+    {
+        $this->dispatch('open-edit-student-assignments', studentId: $this->id);
+    }
 };
 
 ?>
@@ -30,7 +35,8 @@ new class extends Component {
 
     <div x-cloak x-show="open" x-transition class="absolute right-0 top-full z-50 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
         @if ($role === 'evaluated')
-            <button type="button" wire:click="edit" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Gérer les liens des travaux">Gérer les liens</button>
+            <button type="button" wire:click="edit" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50">Gérer les liens</button>
+            <button type="button" wire:click="editAssignments" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50">Gérer les devoirs</button>
         @endif
         <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Retirer ce participant">Retirer</button>
     </div>

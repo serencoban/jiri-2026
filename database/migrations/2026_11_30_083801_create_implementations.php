@@ -12,6 +12,7 @@ return new class extends Migration {
             $table->foreignUuid('contact_id')->constrained('contacts')->cascadeOnDelete();;
             $table->foreignId('assignment_id')->constrained()->cascadeOnDelete();
             $table->json('links');
+            $table->boolean('is_excluded')->default(false);
         });
     }
 

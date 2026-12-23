@@ -160,6 +160,7 @@ new #[Layout('layouts::admin')] class extends Component {
             ->join('implementations', 'implementations.id', '=', 'scores.implementation_id')
             ->join('assignments', 'assignments.id', '=', 'implementations.assignment_id')
             ->where('assignments.jiri_id', $this->jiri->id)
+            ->where('implementations.is_excluded', false)
             ->whereIn('scores.evaluator_id', $this->jiri->evaluators()->pluck('contacts.id'))
             ->whereIn('implementations.contact_id', $this->jiri->evaluated()->pluck('contacts.id'))
             ->whereNotNull('scores.score')
@@ -269,6 +270,8 @@ new #[Layout('layouts::admin')] class extends Component {
         </div>
         <livewire:modals.epreuves.students.add-student :jiri-id="$jiri->id"/>
         <livewire:modals.implementations.edit-implementation :jiri-id="$jiri->id"/>
+        <livewire:modals.implementations.edit-student-assignments :jiri-id="$jiri->id"
+        />
     </section>
 
     <section class="pb-14 md:pb-16 lg:pb-20">

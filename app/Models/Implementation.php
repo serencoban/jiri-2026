@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable('assignment_id', 'contact_id', 'links')]
+#[Fillable('assignment_id', 'contact_id', 'links', 'is_excluded')]
 class Implementation extends Model
 {
     use HasUuids;
