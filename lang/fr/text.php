@@ -13,5 +13,4 @@ return[
     'evaluator_joined' => 'Vous participez désormais à cette épreuve.',
     'your_evaluation' => 'Votre évaluation',
     'you' => 'Vous',
-    'evaluation_saved' => 'Évaluation enregistrée.',
 ];
