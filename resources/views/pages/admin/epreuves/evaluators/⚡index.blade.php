@@ -2,6 +2,7 @@
 
 use App\Models\Assignment;
 use App\Models\Contact;
+use App\Models\Evaluation;
 use App\Models\Jiri;
 use App\Models\Score;
 use App\Models\Impression;
@@ -43,7 +44,7 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
             ->where('evaluator_id', $this->evaluator->id)
             ->whereHas('implementation', function ($query) {
                 $query->whereIn('assignment_id', $this->assignments->pluck('id'))
-                    ->whereIn('contact_id', $this->students->pluck('id'))
+                    ->whereIn('contact_id', $this->submittedStudentIds)
                     ->where('is_excluded', false);
             })
             ->with('implementation')
@@ -60,7 +61,7 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
         return Impression::query()
             ->where('jiri_id', $this->jiri->id)
             ->where('evaluator_id', $this->evaluator->id)
-            ->whereIn('student_id', $this->students->pluck('id'))
+            ->whereIn('student_id', $this->submittedStudentIds)
             ->pluck('impression_score', 'student_id');
     }
 
@@ -72,6 +73,17 @@ new #[Layout('layouts::admin', ['title' => 'Évaluations'])] class extends Compo
                     ->where('is_excluded', true);
             })
             ->get();
+    }
+
+    #[Computed]
+    public function submittedStudentIds()
+    {
+        return Evaluation::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('evaluator_id', $this->evaluator->id)
+            ->whereNotNull('submitted_at')
+            ->whereIn('student_id', $this->students->pluck('id'))
+            ->pluck('student_id');
     }
 };
 

@@ -2,11 +2,12 @@
 
 use App\Enums\EnumsAttendanceRole;
 use App\Models\Attendance;
+use App\Models\Contact;
+use App\Models\Evaluation;
 use App\Models\Jiri;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
-use App\Models\Contact;
 
 new #[Layout('layouts::evaluators', ['title' => 'Evaluation Jiri 2027'])]
 class extends Component {
@@ -60,6 +61,27 @@ class extends Component {
             })
             ->get();
     }
+
+    #[Computed]
+    public function evaluations()
+    {
+        return Evaluation::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('evaluator_id', $this->evaluator->id)
+            ->get()
+            ->keyBy('student_id');
+    }
+
+    public function evaluationStatus(string $studentId): string
+    {
+        $evaluation = $this->evaluations->get($studentId);
+
+        if (!$evaluation) {
+            return 'pending';
+        }
+
+        return $evaluation->submitted_at ? 'submitted' : 'draft';
+    }
 };
 
 ?>
@@ -98,7 +120,7 @@ class extends Component {
                     :image="$student->image"
                     :contact="$student->firstname . ' ' . $student->lastname"
                     :href="route('evaluation.evaluated.show', [ 'student' => $student, 'token' => $token,])"
-                    status="draft"
+                    :status="$this->evaluationStatus($student->id)"
                 />
             @empty
                 <div class="col-span-full rounded-2xl border border-neutral-200 p-6 text-center text-text-light">

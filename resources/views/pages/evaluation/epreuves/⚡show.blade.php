@@ -4,6 +4,7 @@ use App\Enums\EnumsAttendanceRole;
 use App\Models\Assignment;
 use App\Models\Attendance;
 use App\Models\Contact;
+use App\Models\Evaluation;
 use App\Models\Implementation;
 use App\Models\Impression;
 use App\Models\Jiri;
@@ -11,6 +12,7 @@ use App\Models\Score;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Illuminate\Support\Facades\DB;
 
 new #[Layout('layouts::evaluators', ['title' => 'Évaluation'])]
 class extends Component {
@@ -23,6 +25,7 @@ class extends Component {
     public array $comments = [];
     public $impressionScore = '';
     public $globalComment = '';
+    public string $saveStatus = 'draft';
 
     public function mount(Contact $student): void
     {
@@ -63,6 +66,8 @@ class extends Component {
             $this->impressionScore = $impression->impression_score;
             $this->globalComment = $impression->comment;
         }
+
+        $this->saveStatus = $this->evaluation?->submitted_at ? 'submitted' : 'draft';
     }
 
     #[Computed]
@@ -106,7 +111,6 @@ class extends Component {
 
         $jiri = $attendance->jiri;
 
-        abort_unless($jiri->status === 'ongoing', 403);
         abort_unless($jiri->id === $this->jiri->id, 403);
 
         $student = $jiri->evaluated()->findOrFail($this->student->id);
@@ -118,46 +122,63 @@ class extends Component {
             'comments.*' => ['nullable', 'string'],
             'impressionScore' => ['nullable', 'numeric', 'min:0', 'max:20', 'decimal:0,2'],
             'globalComment' => ['nullable', 'string'],
+            'saveStatus' => ['required', 'in:draft,submitted'],
         ]);
 
-        foreach ($this->assignments as $assignment) {
-            $note = $this->scores[$assignment->id];
-            $comment = $this->comments[$assignment->id];
+        DB::transaction(function () use ($jiri, $student, $attendance) {
+            $jiri = Jiri::query()->lockForUpdate()->findOrFail($jiri->id);
 
-            $implementation = Implementation::firstOrCreate(
-                [
-                    'contact_id' => $student->id,
-                    'assignment_id' => $assignment->id,
-                ],
-                [
-                    'links' => [],
-                ]
-            );
+            foreach ($this->assignments as $assignment) {
+                $note = $this->scores[$assignment->id] ?? null;
+                $comment = $this->comments[$assignment->id] ?? null;
 
-            Score::updateOrCreate(
+                $implementation = Implementation::firstOrCreate(
+                    [
+                        'contact_id' => $student->id,
+                        'assignment_id' => $assignment->id,
+                    ],
+                    [
+                        'links' => [],
+                    ]
+                );
+
+                Score::updateOrCreate(
+                    [
+                        'implementation_id' => $implementation->id,
+                        'evaluator_id' => $attendance->contact_id,
+                    ],
+                    [
+                        'score' => $note === '' ? null : $note,
+                        'comment' => $comment === '' ? null : $comment,
+                    ]
+                );
+            }
+
+            Impression::updateOrCreate(
                 [
-                    'implementation_id' => $implementation->id,
+                    'jiri_id' => $jiri->id,
+                    'student_id' => $student->id,
                     'evaluator_id' => $attendance->contact_id,
                 ],
                 [
-                    'score' => $note === '' ? null : $note,
-                    'comment' => $comment === '' ? null : $comment,
+                    'impression_score' => $this->impressionScore === '' ? null : $this->impressionScore,
+                    'comment' => $this->globalComment === '' ? null : $this->globalComment,
                 ]
             );
-        }
 
-        \App\Models\Impression::updateOrCreate(
-            [
-                'jiri_id' => $jiri->id,
-                'student_id' => $student->id,
-                'evaluator_id' => $attendance->contact_id,
-            ],
-            [
-                'impression_score' => $this->impressionScore === '' ? null : $this->impressionScore,
-                'comment' => $this->globalComment === '' ? null : $this->globalComment,
-            ]
-        );
+            Evaluation::updateOrCreate(
+                [
+                    'jiri_id' => $jiri->id,
+                    'student_id' => $student->id,
+                    'evaluator_id' => $attendance->contact_id,
+                ],
+                [
+                    'submitted_at' => $this->saveStatus === 'submitted' ? now() : null,
+                ]
+            );
+        });
 
+        unset($this->evaluation);
         $this->dispatch('toast', message: __('text.evaluation_saved'), type: 'success');
     }
 
@@ -165,6 +186,16 @@ class extends Component {
     public function impression()
     {
         return Impression::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('student_id', $this->student->id)
+            ->where('evaluator_id', $this->evaluator->id)
+            ->first();
+    }
+
+    #[Computed]
+    public function evaluation()
+    {
+        return Evaluation::query()
             ->where('jiri_id', $this->jiri->id)
             ->where('student_id', $this->student->id)
             ->where('evaluator_id', $this->evaluator->id)
@@ -223,14 +254,14 @@ class extends Component {
         <h2 class="text-xl font-semibold">{{__('title.save_jiri')}}</h2>
         <div class="mt-5 grid gap-3 md:grid-cols-2">
             <label for="private-save" class="flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-200 p-4 transition hover:bg-light-white has-[:checked]:border-main-red has-[:checked]:bg-red-50">
-                <input type="radio" name="save" id="private-save" value="draft" checked class="mt-1 accent-main-red">
+                <input type="radio" wire:model="saveStatus" name="save" id="private-save" value="draft" class="mt-1 accent-main-red">
                 <div>
                     <span class="block font-medium">{{__('title.draft_jiri')}}</span>
                     <p class="mt-1 text-sm leading-6 text-text-light">{{__('text.jiri_draft_desc')}}</p>
                 </div>
             </label>
             <label for="public-save" class="flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-200 p-4 transition hover:bg-light-white has-[:checked]:border-main-red has-[:checked]:bg-red-50">
-                <input type="radio" name="save" id="public-save" value="submitted" class="mt-1 accent-main-red">
+                <input type="radio" wire:model="saveStatus" name="save" id="public-save" value="submitted" class="mt-1 accent-main-red">
                 <div>
                     <span class="block font-medium">{{__('title.send_jiri')}}</span>
                     <p class="mt-1 text-sm leading-6 text-text-light">{{__('text.jiri_send_desc')}}</p>
