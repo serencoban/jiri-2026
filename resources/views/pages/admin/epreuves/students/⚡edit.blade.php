@@ -2,6 +2,7 @@
 
 use App\Models\Assignment;
 use App\Models\Contact;
+use App\Models\Evaluation;
 use App\Models\Implementation;
 use App\Models\Impression;
 use App\Models\Jiri;
@@ -9,6 +10,7 @@ use App\Models\Score;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Illuminate\Support\Facades\DB;
 
 new #[Layout('layouts::admin', ['title' => 'Modifier une évaluation'])]
 class extends Component {
@@ -97,7 +99,6 @@ class extends Component {
         $evaluator = $jiri->evaluators()->findOrFail($this->evaluator->id);
 
         abort_unless($evaluator->id === auth()->user()->contact_id, 403);
-        abort_unless($jiri->status === 'ongoing', 403);
 
         $this->validate([
             'scores' => ['array'],
@@ -108,42 +109,61 @@ class extends Component {
             'globalComment' => ['nullable', 'string'],
         ]);
 
-        foreach ($this->assignments as $assignment) {
-            $note = $this->scores[$assignment->id] ?? null;
-            $comment = $this->comments[$assignment->id] ?? null;
+        DB::transaction(function () use ($jiri, $student, $evaluator) {
 
-            $implementation = Implementation::firstOrCreate(
-                [
-                    'contact_id' => $student->id,
-                    'assignment_id' => $assignment->id,
-                ],
-                [
-                    'links' => [],
-                ]
-            );
+            $jiri = Jiri::query()->lockForUpdate()->findOrFail($jiri->id);
 
-            Score::updateOrCreate(
+            abort_unless($jiri->status === 'ongoing', 403);
+
+            foreach ($this->assignments as $assignment) {
+                $note = $this->scores[$assignment->id] ?? null;
+                $comment = $this->comments[$assignment->id] ?? null;
+
+                $implementation = Implementation::firstOrCreate(
+                    [
+                        'contact_id' => $student->id,
+                        'assignment_id' => $assignment->id,
+                    ],
+                    [
+                        'links' => [],
+                    ]
+                );
+
+                Score::updateOrCreate(
+                    [
+                        'implementation_id' => $implementation->id,
+                        'evaluator_id' => $evaluator->id,
+                    ],
+                    [
+                        'score' => $note === '' ? null : $note,
+                        'comment' => $comment === '' ? null : $comment,
+                    ]
+                );
+            }
+
+            Impression::updateOrCreate(
                 [
-                    'implementation_id' => $implementation->id,
+                    'jiri_id' => $jiri->id,
+                    'student_id' => $student->id,
                     'evaluator_id' => $evaluator->id,
                 ],
                 [
-                    'score' => $note === '' ? null : $note,
-                    'comment' => $comment === '' ? null : $comment,
+                    'impression_score' => $this->impressionScore === '' ? null : $this->impressionScore,
+                    'comment' => $this->globalComment === '' ? null : $this->globalComment,
                 ]
             );
-        }
-        Impression::updateOrCreate(
-            [
-                'jiri_id' => $jiri->id,
-                'student_id' => $student->id,
-                'evaluator_id' => $evaluator->id,
-            ],
-            [
-                'impression_score' => $this->impressionScore === '' ? null : $this->impressionScore,
-                'comment' => $this->globalComment === '' ? null : $this->globalComment,
-            ]
-        );
+
+            Evaluation::updateOrCreate(
+                [
+                    'jiri_id' => $jiri->id,
+                    'student_id' => $student->id,
+                    'evaluator_id' => $evaluator->id,
+                ],
+                [
+                    'submitted_at' => now(),
+                ]
+            );
+        });
 
         $this->dispatch('toast', message: __('text.evaluation_saved'), type: 'success');
     }
@@ -207,26 +227,13 @@ class extends Component {
 
     <section class="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
         <h2 class="text-xl font-semibold">{{ __('title.save_jiri') }}</h2>
-        <div class="mt-5 grid gap-3 md:grid-cols-2">
-            <label for="private-save" class="flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-200 p-4 transition hover:bg-light-white has-[:checked]:border-main-red has-[:checked]:bg-red-50">
-                <input type="radio" name="save" id="private-save" value="draft" class="mt-1 accent-main-red">
-                <div>
-                    <span class="block font-medium">{{ __('title.draft_jiri') }}</span>
-                    <p class="mt-1 text-sm leading-6 text-text-light">{{ __('text.jiri_draft_desc') }}</p>
-                </div>
-            </label>
-
-            <label for="public-save" class="flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-200 p-4 transition hover:bg-light-white has-[:checked]:border-main-red has-[:checked]:bg-red-50">
-                <input type="radio" name="save" id="public-save" value="submitted" checked class="mt-1 accent-main-red">
-                <div>
-                    <span class="block font-medium">{{ __('title.send_jiri') }}</span>
-                    <p class="mt-1 text-sm leading-6 text-text-light">{{ __('text.jiri_send_desc') }}</p>
-                </div>
-            </label>
-        </div>
-        <div class="mt-5 flex justify-end gap-3">
-            <a href="{{ route('students.show', ['jiri' => $jiri,'student' => $student,'evaluator' => $evaluator,]) }}" class="btn-sec">Annuler</a>
-            <button type="button" wire:click="submit" class="btn-main">{{ __('actions.save') }}</button>
+        <div class="flex justify-end gap-3">
+            <a href="{{ route('students.show', ['jiri' => $jiri, 'student' => $student, 'evaluator' => $evaluator]) }}" class="btn-sec">
+                Annuler
+            </a>
+            <button type="button" wire:click="submit" class="btn-main">
+                {{ __('actions.save') }}
+            </button>
         </div>
     </section>
 </div>

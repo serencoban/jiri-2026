@@ -2,6 +2,7 @@
 
 use App\Models\Assignment;
 use App\Models\Contact;
+use App\Models\Evaluation;
 use App\Models\Impression;
 use App\Models\Jiri;
 use App\Models\Score;
@@ -64,6 +65,10 @@ class extends Component {
     #[Computed]
     public function scoresByAssignment()
     {
+        if (!$this->isSubmitted) {
+            return collect();
+        }
+
         return Score::query()
             ->where('evaluator_id', $this->evaluator->id)
             ->whereIn('implementation_id', $this->implementations->pluck('id'))
@@ -75,11 +80,26 @@ class extends Component {
     #[Computed]
     public function impression()
     {
+        if (!$this->isSubmitted) {
+            return null;
+        }
+
         return Impression::query()
             ->where('jiri_id', $this->jiri->id)
             ->where('student_id', $this->student->id)
             ->where('evaluator_id', $this->evaluator->id)
             ->first();
+    }
+
+    #[Computed]
+    public function isSubmitted(): bool
+    {
+        return Evaluation::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('student_id', $this->student->id)
+            ->where('evaluator_id', $this->evaluator->id)
+            ->whereNotNull('submitted_at')
+            ->exists();
     }
 
 };

@@ -3,6 +3,7 @@
 use App\Models\Assignment;
 use App\Models\Contact;
 use App\Models\Jiri;
+use App\Models\Evaluation;
 use App\Models\Score;
 use App\Models\Impression;
 use App\Models\Deliberation;
@@ -38,7 +39,7 @@ class extends Component {
     {
         return Score::query()
             ->whereIn('implementation_id', $this->implementations->pluck('id'))
-            ->whereIn('evaluator_id', $this->evaluators->pluck('id'))
+            ->whereIn('evaluator_id', $this->submittedEvaluatorIds)
             ->with('implementation')
             ->get()
             ->groupBy('implementation.assignment_id')
@@ -53,7 +54,7 @@ class extends Component {
         return Impression::query()
             ->where('jiri_id', $this->jiri->id)
             ->where('student_id', $this->student->id)
-            ->whereIn('evaluator_id', $this->evaluators->pluck('id'))
+            ->whereIn('evaluator_id', $this->submittedEvaluatorIds)
             ->pluck('impression_score', 'evaluator_id');
     }
 
@@ -134,6 +135,17 @@ class extends Component {
         );
 
         $this->dispatch('toast', message: __('text.deliberation_saved'), type: 'success');
+    }
+
+    #[Computed]
+    public function submittedEvaluatorIds()
+    {
+        return Evaluation::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->where('student_id', $this->student->id)
+            ->whereNotNull('submitted_at')
+            ->whereIn('evaluator_id', $this->evaluators->pluck('id'))
+            ->pluck('evaluator_id');
     }
 };
 ?>
@@ -232,12 +244,12 @@ class extends Component {
                 <p class="mt-2 text-sm leading-6 text-text-light">Cote définitive attribuée à l'étudiant à la suite de la délibération.</p>
 
                 <div class="mt-6">
-                    <label for="adjusted-score" class="mb-2 block text-sm font-medium">Cote définitive</label>
+                    <label for="delib-score" class="mb-2 block text-sm font-medium">Cote définitive</label>
                     <div class="flex items-center gap-3">
                         <input type="number" wire:model="delibScore" id="delib-score" name="delib_score" min="0" max="20" step="0.01" placeholder="0" class="h-14 min-w-0 flex-1 rounded-xl border border-neutral-200 px-4 text-3xl font-semibold outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10">
                         <span class="text-xl font-medium text-text-light">/20</span>
                     </div>
-                    @error('adjustedScore')
+                    @error('delibScore')
                     <p class="mt-2 text-sm text-main-red">{{ $message }}</p>
                     @enderror
                 </div>

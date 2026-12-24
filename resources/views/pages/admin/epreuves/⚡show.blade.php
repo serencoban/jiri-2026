@@ -1,15 +1,17 @@
 <?php
 
+use App\Models\Attendance;
 use App\Models\Jiri;
+use App\Models\Evaluation;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use App\Models\Attendance;
 use App\Enums\EnumsAttendanceRole;
-use Illuminate\Support\Str;
 use App\Mail\Invitation;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
 
 new #[Layout('layouts::admin')] class extends Component {
 
@@ -100,6 +102,8 @@ new #[Layout('layouts::admin')] class extends Component {
             return;
         }
 
+        abort_unless(in_array($jiri->status, ['upcoming', 'ongoing']), 403);
+
         // ici on y ajoute un token  a chaque evaluateur
         foreach ($attendances as $attendance) {
             $token = $attendance->token ?? (string) Str::uuid();
@@ -129,25 +133,51 @@ new #[Layout('layouts::admin')] class extends Component {
 
     public function pause(): void
     {
-        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
-        $jiri->update(['status' => 'paused']);
-        $this->jiri->refresh();
+        $updated = auth()->user()->jiris()
+            ->whereKey($this->jiri->id)
+            ->where('status', 'ongoing')
+            ->update(['status' => 'paused']);
+
+        abort_unless($updated, 403);
+
+        $this->refreshJiri();
+
         $this->dispatch('toast', message: 'L’épreuve a été mise en pause.', type: 'success');
     }
 
     public function resume(): void
     {
-        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
-        $jiri->update(['status' => 'ongoing']);
-        $this->jiri->refresh();
+        $updated = auth()->user()->jiris()
+            ->whereKey($this->jiri->id)
+            ->where('status', 'paused')
+            ->update(['status' => 'ongoing']);
+
+        abort_unless($updated, 403);
+
+        $this->refreshJiri();
+
         $this->dispatch('toast', message: 'L’épreuve a repris.', type: 'success');
     }
 
     public function finish(): void
     {
-        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
-        $jiri->update(['status' => 'finished']);
-        $this->jiri->refresh();
+        DB::transaction(function () {
+            $jiri = auth()->user()->jiris()
+                ->lockForUpdate()
+                ->findOrFail($this->jiri->id);
+
+            abort_unless(in_array($jiri->status, ['ongoing', 'paused']), 403);
+
+            Evaluation::query()
+                ->where('jiri_id', $jiri->id)
+                ->whereNull('submitted_at')
+                ->update(['submitted_at' => now()]);
+
+            $jiri->update(['status' => 'finished']);
+        });
+
+        $this->refreshJiri();
+
         $this->dispatch('toast', message: 'L’épreuve a été clôturée.', type: 'success');
     }
 
@@ -156,16 +186,11 @@ new #[Layout('layouts::admin')] class extends Component {
     #[Computed]
     public function evaluations()
     {
-        return DB::table('scores')
-            ->join('implementations', 'implementations.id', '=', 'scores.implementation_id')
-            ->join('assignments', 'assignments.id', '=', 'implementations.assignment_id')
-            ->where('assignments.jiri_id', $this->jiri->id)
-            ->where('implementations.is_excluded', false)
-            ->whereIn('scores.evaluator_id', $this->jiri->evaluators()->pluck('contacts.id'))
-            ->whereIn('implementations.contact_id', $this->jiri->evaluated()->pluck('contacts.id'))
-            ->whereNotNull('scores.score')
-            ->select('scores.evaluator_id', 'implementations.contact_id')
-            ->distinct()
+        return Evaluation::query()
+            ->where('jiri_id', $this->jiri->id)
+            ->whereNotNull('submitted_at')
+            ->whereIn('evaluator_id', $this->jiri->evaluators()->pluck('contacts.id'))
+            ->whereIn('student_id', $this->jiri->evaluated()->pluck('contacts.id'))
             ->get();
     }
 
@@ -178,7 +203,7 @@ new #[Layout('layouts::admin')] class extends Component {
     #[Computed]
     public function evaluatorCountByEvaluated()
     {
-        return $this->evaluations->countBy('contact_id');
+        return $this->evaluations->countBy('student_id');
     }
 
     #[Computed]
