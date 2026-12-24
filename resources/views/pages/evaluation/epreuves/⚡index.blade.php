@@ -95,7 +95,7 @@ class extends Component {
             @forelse ($this->evaluated as $student)
                 <x-evaluation.students.card
                     :id="$student->id"
-                    :image="asset('storage/cat3.jpg')"
+                    :image="$student->image"
                     :contact="$student->firstname . ' ' . $student->lastname"
                     :href="route('evaluation.evaluated.show', [ 'student' => $student, 'token' => $token,])"
                     status="draft"

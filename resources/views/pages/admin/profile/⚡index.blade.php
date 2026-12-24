@@ -1,10 +1,85 @@
 <?php
 
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Image;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
 {
+    use WithFileUploads;
+
+    public $image = null;
+
+    #[Computed]
+    public function contact()
+    {
+        return auth()->user()->contact;
+    }
+
+    public function updatedImage(): void
+    {
+        $this->validate(['image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',]);
+
+        $contact = auth()->user()->contacts()
+            ->findOrFail(auth()->user()->contact_id);
+
+        $oldImage = $contact->image;
+
+        $contact->update(['image' => $this->processAvatar(),]);
+
+        if ($oldImage) {
+            $this->deleteAvatar($oldImage);
+        }
+
+        $this->reset('image');
+        auth()->user()->unsetRelation('contact');
+        unset($this->contact);
+        $this->dispatch('toast', message: 'Photo de profil modifiée.', type: 'success');
+    }
+
+    private function processAvatar(): string
+    {
+        $filename = (string) Str::uuid();
+        $imageName = $filename . '.' . $this->image->extension();
+        $originalPath = $this->image->storeAs('avatars/original', $imageName, 'local');
+
+        if ($originalPath === false) {
+            throw new \RuntimeException('Unable to store original image.');
+        }
+
+        $original = Image::fromStorage($originalPath, 'local')->orient();
+
+        foreach (config('avatars.sizes') as $name => $size) {
+            $path = $original
+                ->cover($size['w'], $size['h'])
+                ->toWebp()
+                ->quality($size['q'])
+                ->storePubliclyAs('avatars/' . $name, $filename . '.webp', 'public');
+
+            if ($path === false) {
+                throw new \RuntimeException('Unable to store avatar.');
+            }
+        }
+
+        return $imageName;
+    }
+
+    private function deleteAvatar(string $imageName): void
+    {
+        $filename = pathinfo($imageName, PATHINFO_FILENAME);
+        Storage::disk('local')->delete('avatars/original/' . $imageName);
+
+        foreach (config('avatars.sizes') as $name => $size) {
+            Storage::disk('public')->delete(
+                'avatars/' . $name . '/' . $filename . '.webp'
+            );
+        }
+    }
+
     public function changeLanguage(string $locale): void
     {
         abort_unless(in_array($locale, ['fr', 'en']), 400);
@@ -20,13 +95,26 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
     <section class="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6 lg:col-span-4 lg:p-8">
         <h2 class="sr-only">{{ __('title.profile_details') }}</h2>
         <div>
-            <div class="flex justify-center mb-8 lg:mb-10">
+            <div class="flex flex-col items-center mb-8 lg:mb-10">
                 <div class="relative">
-                    <div class="flex h-28 w-28 items-center justify-center rounded-full bg-red-50 text-3xl font-semibold text-main-red sm:h-32 sm:w-32 lg:h-36 lg:w-36 lg:text-4xl">
+                    <x-generic.avatar :image="$this->contact?->image" size="large" class="h-28 w-28 sm:h-32 sm:w-32 lg:h-36 lg:w-36"/>
 
-                    </div>
-                    <div class="absolute bottom-1 right-1 h-7 w-7 rounded-full border-4 border-white bg-red-200 lg:right-2 lg:h-8 lg:w-8"></div>
+                    <label for="profile-image" class="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-main-red text-white transition hover:opacity-80">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m16 3 5 5M4 20l4-1L21 6l-4-4L4 15z"/>
+                        </svg>
+                    </label>
+
+                    <input type="file" id="profile-image" wire:model="image" accept="image/jpeg,image/png,image/webp" class="hidden">
                 </div>
+
+                <p wire:loading wire:target="image" class="mt-2 text-sm text-text-light">
+                    Modification de la photo...
+                </p>
+
+                @error('image')
+                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="rounded-xl">
