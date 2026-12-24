@@ -40,7 +40,6 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
     public function refreshList(): void
     {
         $this->resetPage();
-
         unset($this->contacts);
     }
 };

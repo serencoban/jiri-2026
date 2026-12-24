@@ -1,6 +1,6 @@
 @props([
     'id',
-    'image',
+    'image' => null,
     'contact',
     'seen_count' => 0,
     'seen_total' => 0,
@@ -8,8 +8,7 @@
     'href',
     'jiriId',
     'role',
-    'isOwner'=>false
-
+    'isOwner' => false,
 ])
 
 <div class="relative h-full">
@@ -18,9 +17,9 @@
             @if ($isOwner)
                 <span class="absolute left-3 top-3 rounded-md bg-main-red/10 px-2 py-1 text-xs font-medium text-main-red">{{ __('text.you') }}</span>
             @endif
-            <img class="mb-3 h-16 w-16 rounded-full object-cover" src="{{ asset('storage/cat3.jpg') }}" alt="Photo de {{ $contact }}">
+            <x-generic.avatar :image="$image" size="medium" class="mb-3 h-16 w-16"/>
             <span class="max-w-full truncate text-lg font-semibold">{{ $contact }}</span>
-                <span class="mt-1 text-sm text-text-light">{{ $seen_count }}/{{ $seen_total }} {{ $seen_type }}</span>
+            <span class="mt-1 text-sm text-text-light">{{ $seen_count }}/{{ $seen_total }} {{ $seen_type }}</span>
         </div>
     </a>
 
@@ -28,6 +27,7 @@
         <livewire:generic.btn.attendance-actions
             :id="$id"
             :jiri-id="$jiriId"
-            :role="$role"  />
+            :role="$role"
+        />
     </div>
 </div>

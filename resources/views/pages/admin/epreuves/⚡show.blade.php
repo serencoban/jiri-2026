@@ -253,7 +253,7 @@ new #[Layout('layouts::admin')] class extends Component {
             @forelse ($this->evaluated as $student)
                 <x-admin.students.card
                     :id="$student->id"
-                    image="{{ asset('storage/cat3.jpg') }}"
+                    :image="$student->image"
                     :contact="$student->firstname . ' ' . $student->lastname"
                     :seen_count="$this->evaluatorCountByEvaluated->get($student->id, 0)"
                     :seen_total="$this->evaluatorCount"

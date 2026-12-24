@@ -1,6 +1,6 @@
 @props([
     'id',
-    'image',
+    'image' => null,
     'contact',
     'href',
     'status' => 'pending',
@@ -27,8 +27,8 @@
                 </span>
             </div>
 
-            <div class="flex flex-1 flex-col items-center justify-center py-4 text-center">
-                <img class="mb-3 h-16 w-16 rounded-full object-cover" src="{{ $image }}" alt="Photo de {{ $contact }}">
+            <div class="flex flex-1 flex-col items-center justify-center py-2 text-center">
+                <x-generic.avatar :image="$image" size="medium" class="mb-3 h-16 w-16"/>
                 <span class="max-w-full text-lg font-semibold">{{ $contact }}</span>
             </div>
         </div>
