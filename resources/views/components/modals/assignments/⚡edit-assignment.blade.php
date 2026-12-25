@@ -48,17 +48,16 @@ new class extends Component {
 };
 
 ?>
-
 <x-modals.base open="$wire.open">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-semibold">Modifier la pondération</h2>
-        <button type="button" wire:click="close" title="Fermer la fenêtre" aria-label="Fermer la fenêtre" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
+        <h2 class="text-2xl font-semibold">{{ __('actions.edit_weight') }}</h2>
+        <button type="button" wire:click="close" title="{{ __('actions.close_modal') }}" aria-label="{{ __('actions.close_modal') }}" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
     </div>
 
     <div>
-        <label for="edit-weight" class="mb-2 block text-sm font-medium">Pondération du devoir</label>
+        <label for="edit-weight" class="mb-2 block text-sm font-medium">{{ __('title.assignment_weight') }}</label>
         <div class="flex items-center gap-2">
-            <input type="number" id="edit-weight" wire:model="weight" min="1" max="100" placeholder="Ex : 30" class="w-24 rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-main-red focus:ring-1 focus:ring-main-red">
+            <input type="number" id="edit-weight" wire:model="weight" min="1" max="100" placeholder="{{ __('text.weight_placeholder') }}" class="w-24 rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-main-red focus:ring-1 focus:ring-main-red">
             <span class="text-sm text-text-light">%</span>
         </div>
 
@@ -66,5 +65,5 @@ new class extends Component {
         <p class="mt-2 text-sm text-main-red">{{ $message }}</p>
         @enderror
     </div>
-    <button type="button" wire:click="submit" wire:loading.attr="disabled" wire:target="submit" title="Modifier la pondération du devoir" class="btn-main mt-6 w-full disabled:cursor-not-allowed disabled:opacity-50">Enregistrer</button>
+    <button type="button" wire:click="submit" wire:loading.attr="disabled" wire:target="submit" title="{{ __('actions.edit_assignment_weight') }}" class="btn-main mt-6 w-full disabled:cursor-not-allowed disabled:opacity-50">{{ __('actions.save') }}</button>
 </x-modals.base>

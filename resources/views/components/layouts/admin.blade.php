@@ -12,7 +12,6 @@
     @livewireStyles
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-
 <body class="text-text-black">
 <div x-data="{ menuOpen: false }" class="min-h-screen">
 
@@ -20,26 +19,26 @@
         <div class="flex flex-col justify-between h-full px-3 py-4 overflow-y-auto border-r border-zinc-200">
             <div>
                 <a class="block mx-auto" href="{{ route('epreuves') }}">
-                    <img class="mx-auto mb-4" src="{{ asset('storage/jiri-logo.svg') }}" alt="Logo Jiri">
+                    <img class="mx-auto mb-4" src="{{ asset('storage/jiri-logo.svg') }}" alt="{{ __('text.logo') }}">
                 </a>
                 <ul class="space-y-2 font-medium">
                     <li>
                         <a href="{{ route('epreuves') }}" class="flex items-center px-2 py-3 rounded-base transition hover:text-main-red hover:bg-neutral-tertiary">
                             <x-svg.epreuve />
-                            <span class="ms-3">Épreuves</span>
+                            <span class="ms-3">{{ __('title.epreuvess') }}</span>
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('contacts') }}" class="flex items-center px-2 py-3 rounded-base transition hover:text-main-red hover:bg-neutral-tertiary">
                             <x-svg.contacts />
-                            <span class="ms-3">Contacts</span>
+                            <span class="ms-3">{{ __('title.contacts') }}</span>
                         </a>
                     </li>
 
                     <li>
                         <a href="{{ route('projects') }}" class="flex items-center px-2 py-3 rounded-base transition hover:text-main-red hover:bg-neutral-tertiary">
                             <x-svg.projects />
-                            <span class="ms-3">Projets</span>
+                            <span class="ms-3">{{ __('title.projects') }}</span>
                         </a>
                     </li>
 
@@ -54,7 +53,7 @@
     </aside>
 
     <header class="md:hidden flex items-center px-6 pt-8 pb-4 bg-white">
-        <button type="button" @click="menuOpen = true" aria-label="Ouvrir le menu" class="cursor-pointer">
+        <button type="button" @click="menuOpen = true" aria-label="{{ __('actions.open_menu') }}" class="cursor-pointer">
             <x-svg.mobile-menu class="w-10 h-10" />
         </button>
     </header>
@@ -66,30 +65,30 @@
             <div>
                 <div class="flex items-center justify-between mb-8">
                     <a href="{{ route('epreuves') }}">
-                        <img src="{{ asset('storage/jiri-logo.svg') }}" alt="Logo Jiri" class="h-10">
+                        <img src="{{ asset('storage/jiri-logo.svg') }}" alt="{{ __('text.logo') }}" class="h-10">
                     </a>
-                    <button type="button" @click="menuOpen = false" aria-label="Fermer le menu" class="text-3xl leading-none cursor-pointer">×</button>
+                    <button type="button" @click="menuOpen = false" aria-label="{{ __('actions.close_menu') }}" class="text-3xl leading-none cursor-pointer">×</button>
                 </div>
                 <nav>
                     <ul class="space-y-2 font-medium">
                         <li>
                             <a href="{{ route('epreuves') }}" class="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-light-white hover:text-main-red">
                                 <x-svg.epreuve />
-                                <span>Épreuves</span>
+                                <span>{{ __('title.epreuvess') }}</span>
                             </a>
                         </li>
 
                         <li>
                             <a href="{{ route('contacts') }}" class="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-light-white hover:text-main-red">
                                 <x-svg.contacts />
-                                <span>Contacts</span>
+                                <span>{{ __('title.contacts') }}</span>
                             </a>
                         </li>
 
                         <li>
                             <a href="{{ route('projects') }}" class="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-light-white hover:text-main-red">
                                 <x-svg.projects />
-                                <span>Projets</span>
+                                <span>{{ __('title.projects') }}</span>
                             </a>
                         </li>
                     </ul>

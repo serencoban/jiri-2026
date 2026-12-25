@@ -89,18 +89,16 @@ new class extends Component {
 };
 
 ?>
-
 <x-modals.base open="$wire.open">
 
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-semibold">Ajouter des devoirs</h2>
-
-        <button type="button" wire:click="close" title="Fermer la fenêtre" aria-label="Fermer la fenêtre" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
+        <h2 class="text-2xl font-semibold">{{ __('title.add_assignments') }}</h2>
+        <button type="button" wire:click="close" title="{{ __('actions.close_modal') }}" aria-label="{{ __('actions.close_modal') }}" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
     </div>
 
     <x-generic.table.table-filter.search-input
         id="assignment-modal-search"
-        placeholder="Rechercher un projet..."
+        :placeholder="__('text.search_project')"
         wire:model.live.debounce.300ms="search"
     />
 
@@ -116,7 +114,7 @@ new class extends Component {
                 </label>
                 @if (in_array($project->id, $selectedProjects))
                     <div class="mt-4 border-t border-neutral-200 pt-3">
-                        <label for="weight-{{ $project->id }}" class="mb-2 block text-sm font-medium">Pondération du devoir</label>
+                        <label for="weight-{{ $project->id }}" class="mb-2 block text-sm font-medium">{{ __('title.assignment_weight') }}</label>
                         <div class="flex items-center gap-2">
                             <input
                                 type="number"
@@ -124,7 +122,7 @@ new class extends Component {
                                 wire:model="weights.{{ $project->id }}"
                                 min="1"
                                 max="100"
-                                placeholder="Ex : 30"
+                                placeholder="{{ __('text.weight_placeholder') }}"
                                 class="w-24 rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-main-red focus:ring-1 focus:ring-main-red"
                             >
                             <span class="text-sm text-text-light">%</span>
@@ -138,7 +136,7 @@ new class extends Component {
                 @endif
             </div>
         @empty
-            <p class="py-6 text-center text-sm text-text-light">Aucun projet disponible.</p>
+            <p class="py-6 text-center text-sm text-text-light">{{ __('unavailable.project_notfound') }}</p>
         @endforelse
 
     </div>
@@ -152,10 +150,10 @@ new class extends Component {
         wire:click="submit"
         wire:loading.attr="disabled"
         wire:target="submit"
-        title="Ajouter les devoirs sélectionnés"
+        title="{{ __('actions.add_selected_assignments') }}"
         class="btn-main mt-6 w-full disabled:cursor-not-allowed disabled:opacity-50"
         @disabled(empty($selectedProjects))
     >
-        Ajouter les devoirs
+        {{ __('actions.add_assignments') }}
     </button>
 </x-modals.base>

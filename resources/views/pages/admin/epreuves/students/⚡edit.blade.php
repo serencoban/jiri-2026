@@ -229,7 +229,7 @@ class extends Component {
         <h2 class="text-xl font-semibold">{{ __('title.save_jiri') }}</h2>
         <div class="flex justify-end gap-3">
             <a href="{{ route('students.show', ['jiri' => $jiri, 'student' => $student, 'evaluator' => $evaluator]) }}" class="btn-sec">
-                Annuler
+                {{__('actions.cancel')}}
             </a>
             <button type="button" wire:click="submit" class="btn-main">
                 {{ __('actions.save') }}

@@ -75,7 +75,7 @@ new class extends Component {
 
 <x-modals.base open="$wire.open">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-semibold">Ajouter des élèves</h2>
+        <h2 class="text-2xl font-semibold">{{__('actions.add_students')}}</h2>
         <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
     </div>
 
@@ -93,12 +93,10 @@ new class extends Component {
             </label>
 
         @empty
-            <p class="py-6 text-center text-sm text-text-light">
-                Aucun contact trouvé.
-            </p>
+            <p class="py-6 text-center text-sm text-text-light">{{__('unavailable.contact_notfound')}}</p>
         @endforelse
 
     </div>
-    <button type="button" wire:click="submit" class="btn-main mt-6 w-full" @disabled(empty($selectedContacts))>Ajouter les élèves</button>
+    <button type="button" wire:click="submit" class="btn-main mt-6 w-full" @disabled(empty($selectedContacts))>{{__('actions.add_students')}}</button>
 
 </x-modals.base>

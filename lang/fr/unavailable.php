@@ -15,4 +15,7 @@ return[
     'evaluator_notfound'=>'Aucun évaluateur trouvé.',
     'jiri_notfound'=>'Aucun jiri trouvé',
     'com_notfound'=>'Aucun commentaire enregistré.',
+    'contact_notfound'=>'Aucun contact trouvé.',
+    'task_notfound' => 'Aucune tâche pour ce projet.',
+
 ];

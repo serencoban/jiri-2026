@@ -10,4 +10,5 @@ return [
     'actions'=>'Actions',
     'profile'=>'Profile',
     'email'=>'Email',
+    'photo' => 'Photo',
 ];

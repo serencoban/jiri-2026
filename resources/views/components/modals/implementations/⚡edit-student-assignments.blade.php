@@ -89,57 +89,23 @@ new class extends Component {
 
 <x-modals.base open="$wire.open">
     <form wire:submit="submit">
-
         <div class="mb-6 flex items-center justify-between gap-4">
-            <h2 class="text-2xl font-semibold">
-                Gérer les devoirs de {{ $student->firstname }}
-                {{ $student->lastname }}
-            </h2>
-
-            <button type="button"
-                    wire:click="close"
-                    class="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-neutral-100">
-                ✕
-            </button>
+            <h2 class="text-2xl font-semibold">{{ __('title.manage_student_assignments', ['name' => $student->firstname . ' ' . $student->lastname]) }}</h2>
+            <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-neutral-100" title="{{ __('actions.close_modal') }}" aria-label="{{ __('actions.close_modal') }}">✕</button>
         </div>
-
         <div class="max-h-[50vh] space-y-3 overflow-y-auto">
-
             @forelse ($this->assignments as $assignment)
-
                 <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 p-4">
-
-                    <input
-                        type="checkbox"
-                        wire:model="selectedAssignments"
-                        value="{{ $assignment->id }}"
-                    >
-
+                    <input type="checkbox" wire:model="selectedAssignments" value="{{ $assignment->id }}">
                     <div class="min-w-0 flex-1">
-                        <span class="block font-medium">
-                            {{ $assignment->project->name }}
-                        </span>
-
-                        <span class="text-sm text-text-light">
-                            Pondération : {{ $assignment->weight }} %
-                        </span>
+                        <span class="block font-medium">{{ $assignment->project->name }}</span>
+                        <span class="text-sm text-text-light">{{ __('title.weighting') }} : {{ $assignment->weight }} %</span>
                     </div>
-
                 </label>
-
             @empty
-
-                <p class="text-sm text-text-light">
-                    Aucun devoir associé.
-                </p>
-
+                <p class="text-sm text-text-light">{{ __('unavailable.assignment_notfound') }}</p>
             @endforelse
-
         </div>
-
-        <button type="submit" class="btn-main mt-6 w-full">
-            {{ __('actions.save') }}
-        </button>
-
+        <button type="submit" class="btn-main mt-6 w-full">{{ __('actions.save') }}</button>
     </form>
 </x-modals.base>

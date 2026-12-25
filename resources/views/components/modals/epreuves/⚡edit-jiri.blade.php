@@ -84,14 +84,14 @@ new class extends Component
 
         <div class="space-y-5">
             <x-generic.form.input
-                label="Nom de l'épreuve"
+                :label="__('text.jiri_name')"
                 name="name"
                 id="edit-jiri-name"
-                placeholder="Design Web - Juin 2027"
+                :placeholder="__('text.jiri_name_placeholder')"
                 wire:model="name"
             />
             <x-generic.form.input
-                label="Date"
+                :label="__('table.date')"
                 name="date"
                 id="edit-jiri-date"
                 type="date"
@@ -99,14 +99,14 @@ new class extends Component
             />
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <x-generic.form.input
-                    label="Heure de début"
+                    :label="__('table.begins_at')"
                     name="beginsAt"
                     id="edit-jiri-begins"
                     type="time"
                     wire:model="beginsAt"
                 />
                 <x-generic.form.input
-                    label="Heure de fin"
+                    :label="__('table.ends_at')"
                     name="endsAt"
                     id="edit-jiri-ends"
                     type="time"

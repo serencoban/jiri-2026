@@ -13,7 +13,7 @@
         />
     @empty
         <div class="p-8 text-center border border-neutral-200 rounded-2xl md:table-row">
-            <p class="text-text-light">Aucun contact trouvé.</p>
+            <p class="text-text-light">{{__('unavailable.contact_notfound')}}</p>
         </div>
     @endforelse
 </div>

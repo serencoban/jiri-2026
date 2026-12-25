@@ -47,24 +47,23 @@ new class extends Component {
 };
 
 ?>
-
 <x-modals.base open="$wire.open">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-semibold">Confirmer la suppression</h2>
-        <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light hover:bg-neutral-100" title="Fermer la fenêtre" aria-label="Fermer la fenêtre">✕</button>
+        <h2 class="text-2xl font-semibold">{{ __('title.confirm_delete') }}</h2>
+        <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light hover:bg-neutral-100" title="{{ __('actions.close_modal') }}" aria-label="{{ __('actions.close_modal') }}">✕</button>
     </div>
 
     <p class="text-text-light text-left">
-        Êtes-vous sûr de vouloir supprimer {{ match($type) {
-            'jiri' => 'cette épreuve',
-            'contact' => 'ce contact',
-            'project' => 'ce projet',
-            default => 'cet élément',
-        } }} ?
+        {{ __('text.confirm_delete', ['item' => match($type) {
+            'jiri' => __('text.delete_jiri_item'),
+            'contact' => __('text.delete_contact_item'),
+            'project' => __('text.delete_project_item'),
+            default => __('text.delete_default_item'),
+        }]) }}
     </p>
 
     <div class="grid grid-cols-2 gap-3 mt-8">
-        <button type="button" wire:click="close" class="btn-sec w-full">Annuler</button>
-        <button type="button" wire:click="delete" wire:loading.attr="disabled" wire:target="delete" class="btn-main w-full">Supprimer</button>
+        <button type="button" wire:click="close" class="btn-sec w-full">{{ __('actions.cancel') }}</button>
+        <button type="button" wire:click="delete" wire:loading.attr="disabled" wire:target="delete" class="btn-main w-full">{{ __('actions.delete') }}</button>
     </div>
 </x-modals.base>
