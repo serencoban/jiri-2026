@@ -96,21 +96,21 @@ new class extends Component
     <form wire:submit="submit">
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-semibold">{{ __('actions.edit_project') }}</h2>
-            <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
+            <button type="button" wire:click="close" title="{{ __('actions.close_modal') }}" aria-label="{{ __('actions.close_modal') }}" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900">✕</button>
         </div>
 
         <div class="space-y-5">
-            <x-generic.form.input label="Nom du projet" name="name" id="edit-project-name" placeholder="ex : Portfolio 2027" wire:model="name" />
+            <x-generic.form.input :label="__('text.project_name')" name="name" id="edit-project-name" :placeholder="__('text.project_name_placeholder')" wire:model="name" />
 
             <div>
-                <label for="edit-project-description" class="mb-2 block text-sm font-medium">Description du projet</label>
+                <label for="edit-project-description" class="mb-2 block text-sm font-medium">{{ __('text.project_description') }}</label>
                 <div class="rounded-xl border border-neutral-200 overflow-hidden">
                     <div class="flex flex-wrap gap-2 border-b border-neutral-200 bg-light-white p-2">
-                        <button type="button" class="rounded-lg px-3 py-1.5 text-sm font-semibold hover:bg-white">B</button>
-                        <button type="button" class="rounded-lg px-3 py-1.5 text-sm italic hover:bg-white">I</button>
-                        <button type="button" class="rounded-lg px-3 py-1.5 text-sm underline hover:bg-white">U</button>
+                        <button type="button" title="{{ __('actions.bold') }}" aria-label="{{ __('actions.bold') }}" class="rounded-lg px-3 py-1.5 text-sm font-semibold hover:bg-white">B</button>
+                        <button type="button" title="{{ __('actions.italic') }}" aria-label="{{ __('actions.italic') }}" class="rounded-lg px-3 py-1.5 text-sm italic hover:bg-white">I</button>
+                        <button type="button" title="{{ __('actions.underline') }}" aria-label="{{ __('actions.underline') }}" class="rounded-lg px-3 py-1.5 text-sm underline hover:bg-white">U</button>
                     </div>
-                    <textarea wire:model="description" id="edit-project-description" rows="6" class="w-full resize-none border-0 p-4 outline-none focus:ring-0" placeholder="Décrivez le projet..."></textarea>
+                    <textarea wire:model="description" id="edit-project-description" rows="6" class="w-full resize-none border-0 p-4 outline-none focus:ring-0" placeholder="{{ __('text.project_description_placeholder') }}"></textarea>
                 </div>
                 @error('description')
                 <p class="mt-1 text-sm text-main-red">
@@ -119,20 +119,20 @@ new class extends Component
                 @enderror
             </div>
 
-            <x-generic.form.input label="Lien du cahier des charges" type="url" name="brief_url" id="edit-project-brief-url" placeholder="https://..." wire:model="brief_url" />
+            <x-generic.form.input :label="__('text.brief_url')" type="url" name="brief_url" id="edit-project-brief-url" placeholder="https://..." wire:model="brief_url" />
 
             <div>
                 <div class="mb-3 flex items-center justify-between">
-                    <label class="text-sm font-medium">Tâches du projet</label>
-                    <button type="button" wire:click="addTask" class="text-sm font-medium text-main-red">+ Ajouter une tâche</button>
+                    <label class="text-sm font-medium">{{ __('text.project_tasks') }}</label>
+                    <button type="button" wire:click="addTask" class="text-sm font-medium text-main-red">+ {{ __('actions.add_task') }}</button>
                 </div>
                 <div class="space-y-3">
                     @foreach ($tasks as $index => $task)
                         <div wire:key="edit-task-{{ $index }}">
                             <div class="flex items-center gap-2">
-                                <input type="text" wire:model="tasks.{{ $index }}" class="flex-1 rounded-xl border border-neutral-200 px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="ex : Réaliser la maquette">
+                                <input type="text" wire:model="tasks.{{ $index }}" class="flex-1 rounded-xl border border-neutral-200 px-4 py-3 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="{{ __('text.task_placeholder') }}">
                                 @if (count($tasks) > 1)
-                                    <button type="button" wire:click="removeTask('{{ $index }}')" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-main-red transition hover:bg-red-50" title="Retirer la tâche">✕</button>
+                                    <button type="button" wire:click="removeTask('{{ $index }}')" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-main-red transition hover:bg-red-50" title="{{ __('actions.remove_task') }}" aria-label="{{ __('actions.remove_task') }}">✕</button>
                                 @endif
                             </div>
                             @error('tasks.' . $index)

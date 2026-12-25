@@ -10,7 +10,7 @@
             <h3 class="text-xl font-semibold leading-tight">{{ $project->name }}</h3>
             @if ($weighting !== null)
                 <span class="inline-block mt-2 px-3 py-1 text-sm font-medium rounded-full bg-light-white">
-                    Pondération : {{ $weighting }}%
+                    {{ __('title.weighting') }} : {{ $weighting }}%
                 </span>
             @endif
         </div>
@@ -26,13 +26,13 @@
 
     @if ($project->brief_url)
         <div class="mb-5">
-            <a href="{{ $project->brief_url }}" class="btn-sec inline-flex">Aller vers le cahier des charges</a>
+            <a href="{{ $project->brief_url }}" class="btn-sec inline-flex">{{ __('actions.view_brief') }}</a>
         </div>
     @endif
 
     <div>
         <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium">Tâches</span>
+            <span class="text-sm font-medium">{{ __('title.tasks') }}</span>
         </div>
         <ul class="space-y-2 p-4 bg-light-white rounded-xl">
             @forelse ($project->tasks as $task)
@@ -42,7 +42,7 @@
                 </li>
             @empty
                 <li class="text-sm text-text-light">
-                    Aucune tâche pour ce projet.
+                    {{ __('unavailable.task_notfound') }}
                 </li>
             @endforelse
         </ul>

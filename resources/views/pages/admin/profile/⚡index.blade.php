@@ -89,7 +89,6 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
 };
 
 ?>
-
 <div class="grid grid-cols-1 gap-6 min-h-[calc(100vh-4rem)] lg:grid-cols-12 lg:gap-8">
     <h1 class="sr-only">{{ __('title.profile_page') }}</h1>
     <section class="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6 lg:col-span-4 lg:p-8">
@@ -99,17 +98,17 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
                 <div class="relative">
                     <x-generic.avatar :image="$this->contact?->image" size="large" class="h-28 w-28 sm:h-32 sm:w-32 lg:h-36 lg:w-36"/>
 
-                    <label for="profile-image" class="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-main-red text-white transition hover:opacity-80">
+                    <label for="profile-image" title="{{ __('actions.edit_pfp') }}" aria-label="{{ __('actions.edit_pfp') }}" class="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-main-red text-white transition hover:opacity-80">
                         <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m16 3 5 5M4 20l4-1L21 6l-4-4L4 15z"/>
                         </svg>
                     </label>
 
-                    <input type="file" id="profile-image" wire:model="image" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    <input type="file" id="profile-image" wire:model="image" accept="image/jpeg,image/png,image/webp" class="hidden" aria-label="{{ __('actions.edit_pfp') }}">
                 </div>
 
                 <p wire:loading wire:target="image" class="mt-2 text-sm text-text-light">
-                    Modification de la photo...
+                    {{ __('text.pfp_editing') }}
                 </p>
 
                 @error('image')
@@ -119,22 +118,22 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
 
             <div class="rounded-xl">
                 <x-admin.profile.user-info
-                    info="Nom"
+                    :info="__('text.full_name')"
                     :info_details="auth()->user()->firstname . ' ' . auth()->user()->lastname"
                 />
                 <x-admin.profile.user-info
-                    info="Email"
+                    :info="__('table.email')"
                     :info_details="auth()->user()->email"
                 />
                 <x-admin.profile.user-info
-                    info="Compte créé le"
+                    :info="__('text.account_created_at')"
                     :info_details="auth()->user()->created_at->format('d/m/Y')"
                 />
                 <div class="flex flex-col gap-3 border-b border-neutral-200 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span class="text-sm text-neutral-500">{{ __('title.language') }}</span>
                     <div class="flex w-fit rounded-lg bg-neutral-100 p-1">
-                        <button type="button" wire:click="changeLanguage('fr')" @class(['rounded-md px-3 py-1 text-sm font-medium', 'bg-white shadow-xs' => app()->getLocale() === 'fr', 'text-neutral-500 hover:text-neutral-900' => app()->getLocale() !== 'fr']) aria-pressed="{{ app()->getLocale() === 'fr' ? 'true' : 'false' }}">FR</button>
-                        <button type="button" wire:click="changeLanguage('en')" @class(['rounded-md px-3 py-1 text-sm font-medium', 'bg-white shadow-xs' => app()->getLocale() === 'en', 'text-neutral-500 hover:text-neutral-900' => app()->getLocale() !== 'en']) aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}">EN</button>
+                        <button type="button" wire:click="changeLanguage('fr')" @class(['rounded-md px-3 py-1 text-sm font-medium', 'bg-white shadow-xs' => app()->getLocale() === 'fr', 'text-neutral-500 hover:text-neutral-900' => app()->getLocale() !== 'fr']) aria-pressed="{{ app()->getLocale() === 'fr' ? 'true' : 'false' }}" title="{{ __('text.french') }}" aria-label="{{ __('text.french') }}">FR</button>
+                        <button type="button" wire:click="changeLanguage('en')" @class(['rounded-md px-3 py-1 text-sm font-medium', 'bg-white shadow-xs' => app()->getLocale() === 'en', 'text-neutral-500 hover:text-neutral-900' => app()->getLocale() !== 'en']) aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}" title="{{ __('text.english') }}" aria-label="{{ __('text.english') }}">EN</button>
                     </div>
                 </div>
             </div>
@@ -150,25 +149,26 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
         <h2 class="sr-only">{{ __('title.profile_supp') }}</h2>
         <div class="pb-8">
             <div class="mb-5 sm:mb-6">
-                <h3 class="text-xl font-semibold sm:text-2xl">{{ __('title.recent_jiri') }}</h3></div>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
+                <h3 class="text-xl font-semibold sm:text-2xl">{{ __('title.recent_jiri') }}</h3>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
                 <x-admin.profile.epreuve-info
-                    title="Epreuve 27"
+                    :title="__('title.numbered_jiri', ['number' => 27])"
                     date="11/09/2027"
-                    link="Récapitulatif"
-                    link_title="Aller vers le récapitulatif"
+                    :link="__('actions.summary')"
+                    :link_title="__('actions.view_summary')"
                 />
                 <x-admin.profile.epreuve-info
-                    title="Epreuve 27"
+                    :title="__('title.numbered_jiri', ['number' => 27])"
                     date="11/09/2027"
-                    link="Récapitulatif"
-                    link_title="Aller vers le récapitulatif"
+                    :link="__('actions.summary')"
+                    :link_title="__('actions.view_summary')"
                 />
                 <x-admin.profile.epreuve-info
-                    title="Epreuve 27"
+                    :title="__('title.numbered_jiri', ['number' => 27])"
                     date="11/09/2027"
-                    link="Récapitulatif"
-                    link_title="Aller vers le récapitulatif"
+                    :link="__('actions.summary')"
+                    :link_title="__('actions.view_summary')"
                 />
             </div>
         </div>
@@ -179,22 +179,22 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
             </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
                 <x-admin.profile.epreuve-info
-                    title="Epreuve 27"
+                    :title="__('title.numbered_jiri', ['number' => 27])"
                     date="11/09/2027"
-                    link="Modifier l'épreuve"
-                    link_title="Modifier l'épreuve"
+                    :link="__('actions.edit_jiri')"
+                    :link_title="__('actions.edit_jiri')"
                 />
                 <x-admin.profile.epreuve-info
-                    title="Epreuve 27"
+                    :title="__('title.numbered_jiri', ['number' => 27])"
                     date="11/09/2027"
-                    link="Modifier l'épreuve"
-                    link_title="Modifier l'épreuve"
+                    :link="__('actions.edit_jiri')"
+                    :link_title="__('actions.edit_jiri')"
                 />
                 <x-admin.profile.epreuve-info
-                    title="Epreuve 27"
+                    :title="__('title.numbered_jiri', ['number' => 27])"
                     date="11/09/2027"
-                    link="Modifier l'épreuve"
-                    link_title="Modifier l'épreuve"
+                    :link="__('actions.edit_jiri')"
+                    :link_title="__('actions.edit_jiri')"
                 />
             </div>
         </div>

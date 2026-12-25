@@ -170,6 +170,7 @@ return [
     'ulid' => 'The :attribute field must be a valid ULID.',
     'uuid' => 'The :attribute field must be a valid UUID.',
     'owner_contact_email_taken' => 'Votre adresse email appartient déjà à un autre carnet de contacts.',
+    'invalid_links' => 'Veuillez renseigner un label et une URL valide pour chaque lien.',
 
     /*
     |--------------------------------------------------------------------------

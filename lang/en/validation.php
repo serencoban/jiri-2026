@@ -170,6 +170,7 @@ return [
     'ulid' => 'The :attribute field must be a valid ULID.',
     'uuid' => 'The :attribute field must be a valid UUID.',
     'owner_contact_email_taken' => 'Your email address already belongs to another contact list.',
+    'invalid_links' => 'Please provide a label and a valid URL for each link.',
 
     /*
     |--------------------------------------------------------------------------

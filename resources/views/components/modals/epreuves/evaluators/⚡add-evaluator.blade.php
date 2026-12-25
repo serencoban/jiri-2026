@@ -89,7 +89,7 @@ new class extends Component {
                 </div>
             </label>
         @empty
-            <p class="py-6 text-center text-sm text-text-light">Aucun contact trouvé.</p>
+            <p class="py-6 text-center text-sm text-text-light">{{__('unavailable.contact_notfound')}}</p>
         @endforelse
     </div>
 

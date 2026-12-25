@@ -23,7 +23,7 @@
                 ])"
             />
         @empty
-            <p class="text-sm text-text-light">Aucun étudiant à afficher.</p>
+            <p class="text-sm text-text-light">{{__('unavailable.student_notfound')}}</p>
         @endforelse
     </div>
 </div>

@@ -120,7 +120,7 @@ class extends Component {
 
         @if ($this->canEvaluate)
             <a href="{{ route('evaluations.edit', ['jiri' => $jiri, 'student' => $student, 'evaluator' => $evaluator]) }}"
-               class="btn-main">Modifier l'évaluation</a>
+               class="btn-main">{{__('actions.edit')}}</a>
         @endif
     </div>
 

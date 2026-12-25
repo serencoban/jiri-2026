@@ -186,13 +186,13 @@ new class extends Component
         <div>
             <h2 class="mt-1 text-xl font-semibold sm:text-2xl">
                 @if ($step === 1)
-                    Ajouter une épreuve
+                    {{__('actions.add_jiri')}}
                 @elseif ($step === 2)
-                    Ajouter les évaluateurs
+                    {{__('actions.add_evaluators')}}
                 @elseif ($step === 3)
-                    Ajouter les élèves
+                    {{__('actions.add_students')}}
                 @else
-                    Ajouter les projets
+                    {{__('actions.add_projects')}}
                 @endif
             </h2>
         </div>
@@ -238,8 +238,8 @@ new class extends Component
                 <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="projectSearch" />
             </div>
             <div class="mb-4 flex items-center justify-between gap-4">
-                <span class="text-sm text-text-light">Sélectionnez les projets</span>
-                <span class="shrink-0 text-sm font-medium">{{ count($selectedProjects) }} sélectionné(s)</span>
+                <span class="text-sm text-text-light">{{ __('text.select_projects') }}</span>
+                <span class="shrink-0 text-sm font-medium">{{ __('text.selected_count', ['count' => count($selectedProjects)]) }}</span>
             </div>
             <div class="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
                 @forelse ($this->projects as $project)
@@ -255,19 +255,19 @@ new class extends Component
                         </label>
                         @if (in_array($project->id, $selectedProjects))
                             <div class="mt-4 border-t border-neutral-100 pt-4">
-                                <label for="weight-{{ $project->id }}" class="mb-2 block text-sm text-text-light">Pondération</label>
+                                <label for="weight-{{ $project->id }}" class="mb-2 block text-sm text-text-light">{{ __('title.weighting') }}</label>
                                 <div class="flex items-center gap-2">
-                                    <input id="weight-{{ $project->id }}" type="number" min="1" max="100" wire:model="projectWeights.{{ $project->id }}" class="w-24 rounded-lg border border-neutral-200 px-3 py-2 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="Ex : 30">
+                                    <input id="weight-{{ $project->id }}" type="number" min="1" max="100" wire:model="projectWeights.{{ $project->id }}" class="w-24 rounded-lg border border-neutral-200 px-3 py-2 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="{{ __('text.weight_placeholder') }}">
                                     <span class="text-sm text-text-light">%</span>
                                 </div>
                                 @error('projectWeights.' . $project->id)
-                                  <p class="mt-2 text-sm text-main-red">{{ $message }}</p>
+                                <p class="mt-2 text-sm text-main-red">{{ $message }}</p>
                                 @enderror
                             </div>
                         @endif
                     </div>
                 @empty
-                    <p class="py-8 text-center text-sm text-text-light">Aucun projet trouvé.</p>
+                    <p class="py-8 text-center text-sm text-text-light">{{ __('unavailable.project_notfound') }}</p>
                 @endforelse
             </div>
 
@@ -278,14 +278,14 @@ new class extends Component
     @endif
     <div class="mt-6 flex items-center gap-3 pt-5">
         @if ($step > 1)
-            <button type="button" wire:click="previousStep" class="btn-sec flex-1 sm:flex-none">Retour</button>
+            <button type="button" wire:click="previousStep" class="btn-sec flex-1 sm:flex-none">{{ __('actions.back') }}</button>
         @endif
         @if ($step < 4)
             <button type="button" wire:click="nextStep" class="btn-main flex-1 sm:ml-auto sm:flex-none">{{ __('actions.next') }}</button>
         @else
             <button type="button" wire:click="submit" wire:loading.attr="disabled" class="btn-main flex-1 sm:ml-auto sm:flex-none">
                 <span wire:loading.remove wire:target="submit">{{ __('actions.create_jiri') }}</span>
-                <span wire:loading wire:target="submit">Création...</span>
+                <span wire:loading wire:target="submit">{{ __('text.creating') }}</span>
             </button>
         @endif
     </div>

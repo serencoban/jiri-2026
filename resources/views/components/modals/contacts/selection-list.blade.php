@@ -4,14 +4,13 @@
     'selectionModel',
     'selectedCount',
 ])
-
 <div>
     <div class="mb-5">
         <x-generic.table.table-filter.search-input :id="'add-jiri-' . $searchModel" wire:model.live.debounce.300ms="{{ $searchModel }}"/>
     </div>
 
     <div class="mb-4 flex items-center justify-between gap-4">
-        <span class="shrink-0 text-sm font-medium">{{ $selectedCount }} sélectionné(s)</span>
+        <span class="shrink-0 text-sm font-medium">{{ __('text.selected_count', ['count' => $selectedCount]) }}</span>
     </div>
 
     <div class="max-h-[45vh] space-y-2 overflow-y-auto pr-1">
@@ -24,7 +23,7 @@
                 </div>
             </label>
         @empty
-            <p class="py-8 text-center text-sm text-text-light">Aucun contact trouvé.</p>
+            <p class="py-8 text-center text-sm text-text-light">{{ __('unavailable.contact_notfound') }}</p>
         @endforelse
     </div>
 </div>

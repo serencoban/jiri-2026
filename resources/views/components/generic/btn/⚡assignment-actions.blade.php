@@ -23,12 +23,12 @@ new class extends Component {
 ?>
 
 <div class="relative inline-block text-center" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-    <button type="button" class="inline-flex cursor-pointer items-center justify-center" @click.stop="open = !open" :aria-expanded="open" title="Afficher les actions" aria-label="Afficher les actions">
+    <button type="button" class="inline-flex cursor-pointer items-center justify-center" @click.stop="open = !open" :aria-expanded="open" title="{{ __('actions.show_actions') }}" aria-label="{{ __('actions.show_actions') }}">
         <x-svg.actions />
     </button>
 
     <div x-cloak x-show="open" x-transition class="absolute right-0 top-full z-50 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg" @click.stop>
-        <button type="button" wire:click="edit" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Modifier la pondération">Modifier</button>
-        <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="Retirer ce devoir">Retirer</button>
+        <button type="button" wire:click="edit" @click="open = false" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="{{ __('actions.edit_weight') }}">{{ __('actions.edit') }}</button>
+        <button type="button" wire:click="delete" class="block w-full px-4 py-3 text-left text-sm hover:bg-neutral-50" title="{{ __('actions.remove_assignment') }}">{{ __('actions.remove') }}</button>
     </div>
 </div>

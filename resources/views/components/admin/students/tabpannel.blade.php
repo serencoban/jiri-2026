@@ -26,9 +26,7 @@
             />
         @empty
             <div class="col-span-full rounded-xl border border-neutral-200 p-6 text-center">
-                <p class="text-sm text-text-light">
-                    Aucun évaluateur à afficher.
-                </p>
+                <p class="text-sm text-text-light">{{__('unavailable.evaluator_notfound')}}</p>
             </div>
         @endforelse
 

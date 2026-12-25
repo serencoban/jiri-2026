@@ -108,8 +108,8 @@ new class extends Component {
     <form wire:submit="submit">
 
         <div class="mb-6 flex items-center justify-between gap-4">
-            <h2 class="text-2xl font-semibold">Gérer les liens de {{ $student->firstname }} {{ $student->lastname }}</h2>
-            <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-neutral-100" title="Fermer la modal" aria-label="Fermer la modal">✕</button>
+            <h2 class="text-2xl font-semibold">{{ __('title.manage_student_links', ['name' => $student->firstname . ' ' . $student->lastname]) }}</h2>
+            <button type="button" wire:click="close" class="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-neutral-100" title="{{ __('actions.close_modal') }}" aria-label="{{ __('actions.close_modal') }}">✕</button>
         </div>
 
         <div class="max-h-[60vh] space-y-4 overflow-y-auto">
@@ -118,21 +118,21 @@ new class extends Component {
                     <h3 class="mb-4 text-lg font-semibold">{{ $assignment->project->name }}</h3>
                     @foreach ($links[$assignment->id] ?? [] as $index => $link)
                         <div class="mb-3 flex flex-wrap items-center gap-2">
-                            <input type="text" wire:model="links.{{ $assignment->id }}.{{ $index }}.label" placeholder="Label" aria-label="Label du lien" class="min-w-24 flex-1 rounded-lg border border-neutral-200 p-3 text-sm">
-                            <input type="url" wire:model="links.{{ $assignment->id }}.{{ $index }}.url" placeholder="https://..." aria-label="URL du lien" class="min-w-40 flex-[2] rounded-lg border border-neutral-200 p-3 text-sm">
-                            <button type="button" wire:click="removeLink({{ $assignment->id }}, {{ $index }})" class="p-3 text-main-red" title="Supprimer le lien" aria-label="Supprimer le lien">✕</button>
+                            <input type="text" wire:model="links.{{ $assignment->id }}.{{ $index }}.label" placeholder="{{ __('text.label') }}" aria-label="{{ __('text.link_label') }}" class="min-w-24 flex-1 rounded-lg border border-neutral-200 p-3 text-sm">
+                            <input type="url" wire:model="links.{{ $assignment->id }}.{{ $index }}.url" placeholder="https://..." aria-label="{{ __('text.link_url') }}" class="min-w-40 flex-[2] rounded-lg border border-neutral-200 p-3 text-sm">
+                            <button type="button" wire:click="removeLink({{ $assignment->id }}, {{ $index }})" class="p-3 text-main-red" title="{{ __('actions.remove_link') }}" aria-label="{{ __('actions.remove_link') }}">✕</button>
                         </div>
                     @endforeach
-                    <button type="button" wire:click="addLink({{ $assignment->id }})" class="text-sm font-medium text-main-red hover:underline" title="Ajouter un lien">+ Ajouter un lien</button>
+                    <button type="button" wire:click="addLink({{ $assignment->id }})" class="text-sm font-medium text-main-red hover:underline" title="{{ __('actions.add_link') }}">+ {{ __('actions.add_link') }}</button>
                 </section>
             @empty
-                <p class="text-sm text-text-light">Aucun devoir assigné.</p>
+                <p class="text-sm text-text-light">{{ __('unavailable.assignment_notfound') }}</p>
             @endforelse
         </div>
 
         @if ($errors->any())
-            <p class="mt-4 text-sm text-main-red">Veuillez renseigner un label et une URL valide pour chaque lien.</p>
+            <p class="mt-4 text-sm text-main-red">{{ __('validation.invalid_links') }}</p>
         @endif
-        <button type="submit" class="btn-main mt-6 w-full" title="Enregistrer les liens" wire:loading.attr="disabled">Enregistrer</button>
+        <button type="submit" class="btn-main mt-6 w-full" title="{{ __('actions.save_links') }}" wire:loading.attr="disabled">{{ __('actions.save') }}</button>
     </form>
 </x-modals.base>
