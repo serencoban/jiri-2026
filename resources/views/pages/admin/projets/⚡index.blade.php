@@ -49,7 +49,7 @@ new #[Layout('layouts::admin', ['title' => 'Projets'])] class extends Component
     <div class="mb-8">
         <div class="mb-6">
             <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.projects_list') }}</h1>
-            <p class="mt-1 text-sm text-text-light">{{ $this->projects->total() }} @choice('text.assignment_count', $this->projects)</p>
+            <p class="mt-1 text-sm text-text-light">{{ $this->projects->total() }} @choice('text.project_count', $this->projects)</p>
         </div>
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div class="w-full md:max-w-md">

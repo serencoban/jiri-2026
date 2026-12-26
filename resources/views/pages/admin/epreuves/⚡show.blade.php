@@ -220,7 +220,6 @@ new #[Layout('layouts::admin')] class extends Component {
 };
 
 ?>
-
 <div>
     <div class="flex flex-col gap-6 pb-12 md:flex-row md:items-center md:justify-between md:pb-16">
         <div>
@@ -244,7 +243,7 @@ new #[Layout('layouts::admin')] class extends Component {
                      x-data="{ open: false }"
                      @click.outside="open = false"
                      @keydown.escape.window="open = false">
-                    <button type="button" @click="open = !open" :aria-expanded="open" title="Actions" aria-label="Actions" class="flex h-11 w-11 items-center justify-center rounded-lg border border-neutral-200 bg-white transition hover:bg-light-white">
+                    <button type="button" @click="open = !open" :aria-expanded="open" title="{{ __('actions.show_actions') }}" aria-label="{{ __('actions.show_actions') }}" class="flex h-11 w-11 items-center justify-center rounded-lg border border-neutral-200 bg-white transition hover:bg-light-white">
                         <x-svg.actions />
                     </button>
                     <div x-cloak
@@ -254,7 +253,7 @@ new #[Layout('layouts::admin')] class extends Component {
                         @if ($jiri->status === 'ongoing')
                             <button type="button" wire:click="sendInvitations" wire:loading.attr="disabled" wire:target="sendInvitations" class="block w-full px-4 py-3 text-left text-sm hover:bg-light-white"><span wire:loading.remove wire:target="sendInvitations">{{ __('actions.send_invitation') }}</span><span wire:loading wire:target="sendInvitations">{{ __('actions.sending') }}</span></button>
                         @endif
-                        <button type="button" wire:click="finish" wire:confirm="Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive." @click="open = false" class="block w-full px-4 py-3 text-left text-sm font-medium text-main-red hover:bg-red-50">
+                        <button type="button" wire:click="finish" wire:confirm="{{ __('text.confirm_finish_jiri') }}" @click="open = false" class="block w-full px-4 py-3 text-left text-sm font-medium text-main-red hover:bg-red-50">
                             {{ __('actions.finish_jiri') }}
                         </button>
                     </div>
@@ -270,7 +269,7 @@ new #[Layout('layouts::admin')] class extends Component {
             count-label="text.student_count"
             search-id="student-search"
             search-model="studentSearch"
-            search-placeholder="Rechercher un évalué..."
+            :search-placeholder="__('text.search_student')"
             event="open-add-student"
             :button-label="__('actions.add_student')"
         />
@@ -282,8 +281,8 @@ new #[Layout('layouts::admin')] class extends Component {
                     :contact="$student->firstname . ' ' . $student->lastname"
                     :seen_count="$this->evaluatorCountByEvaluated->get($student->id, 0)"
                     :seen_total="$this->evaluatorCount"
-                    seen_type="évaluateurs"
-                    :href="route('students.index', ['jiri' => $jiri,'student' => $student])"
+                    :seen_type="__('title.evaluators')"
+                    :href="route('students.index', ['jiri' => $jiri, 'student' => $student])"
                     :jiri-id="$jiri->id"
                     role="evaluated"
                 />
@@ -306,7 +305,7 @@ new #[Layout('layouts::admin')] class extends Component {
             count-label="text.evaluator_count"
             search-id="evaluator-search"
             search-model="evaluatorSearch"
-            search-placeholder="Rechercher un évaluateur..."
+            :search-placeholder="__('text.search_evaluator')"
             event="open-add-evaluator"
             :button-label="__('actions.add_evaluator')"
         />
@@ -319,7 +318,7 @@ new #[Layout('layouts::admin')] class extends Component {
                     :is-owner="$evaluator->id === auth()->user()->contact_id"
                     :seen_count="$this->evaluatedCountByEvaluator->get($evaluator->id, 0)"
                     :seen_total="$this->studentCount"
-                    seen_type="élèves"
+                    :seen_type="__('title.evaluated')"
                     :href="route('evaluators.index', ['jiri' => $jiri, 'evaluator' => $evaluator,])"
                     :jiri-id="$jiri->id"
                     role="evaluator"
@@ -340,7 +339,7 @@ new #[Layout('layouts::admin')] class extends Component {
             count-label="text.assignment_count"
             search-id="assignment-search"
             search-model="assignmentSearch"
-            search-placeholder="Rechercher un devoir..."
+            :search-placeholder="__('text.search_assignment')"
             event="open-add-assignment"
             :button-label="__('actions.add_project')"
         />

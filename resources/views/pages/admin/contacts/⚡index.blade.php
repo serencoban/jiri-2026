@@ -50,7 +50,7 @@ new #[Layout('layouts::admin', ['title' => 'Contacts'])] class extends Component
     <div class="mb-8">
         <div class="mb-6">
             <h1 class="text-3xl font-semibold md:text-4xl">{{ __('title.contacts_list') }}</h1>
-            <p class="mt-1 text-sm text-text-light">{{ __('text.contacts_count', ['count' => $this->contacts->total()]) }}</p>
+            <p class="mt-2 text-sm text-text-light">{{ $this->contacts->total() }} @choice('text.contacts_count', $this->contacts->total())</p>
         </div>
 
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

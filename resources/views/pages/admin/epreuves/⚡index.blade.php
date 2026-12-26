@@ -6,7 +6,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
 
-new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Component
+new #[Layout('layouts::admin', ['title' => 'title.epreuvess'])] class extends Component
 {
     use WithPagination;
 
@@ -54,7 +54,7 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
             <div class="w-full md:max-w-md">
                 <x-generic.table.table-filter.search-input
                     id="jiri-search"
-                    placeholder="Rechercher une épreuve..."
+                    :placeholder="__('text.search_jiri')"
                     wire:model.live.debounce.300ms="jiriSearch"
                 />
             </div>
@@ -70,12 +70,12 @@ new #[Layout('layouts::admin', ['title' => 'Épreuves'])] class extends Componen
     <div class="w-full md:table md:table-auto md:rounded-xl md:border md:border-neutral-200">
         <div class="hidden md:table-header-group font-semibold bg-light-white">
             <div class="table-row">
-                <x-generic.table.header title="Nom" />
-                <x-generic.table.header title="Date" />
-                <x-generic.table.header title="Heure de début" />
-                <x-generic.table.header title="Heure de fin" />
-                <x-generic.table.header title="Statuts" />
-                <x-generic.table.header title="Actions" />
+                <x-generic.table.header :title="__('table.name')" />
+                <x-generic.table.header :title="__('table.date')" />
+                <x-generic.table.header :title="__('table.begins_at')" />
+                <x-generic.table.header :title="__('table.ends_at')" />
+                <x-generic.table.header :title="__('table.status')" />
+                <x-generic.table.header :title="__('table.actions')" />
             </div>
         </div>
         <x-admin.epreuves.list :jiris="$this->jiris" />
