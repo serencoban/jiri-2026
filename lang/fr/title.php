@@ -32,7 +32,7 @@ return [
     'weighting' => 'Pondération',
     'tasks' => 'Tâches',
     'general_impressions' => 'Impressions générales',
-    'epreuvess' => 'Épreuves',
+    'epreuvess' => 'Jiris',
     'contacts' => 'Contacts',
     'projects' => 'Projets',
     'add_assignments' => 'Ajouter des devoirs',

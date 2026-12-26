@@ -11,4 +11,5 @@ return [
     'profile'=>'Profile',
     'email'=>'Email',
     'photo' => 'Photo',
+    'name' => 'Nom',
 ];

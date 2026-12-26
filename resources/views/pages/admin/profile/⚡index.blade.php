@@ -84,7 +84,7 @@ new #[Layout('layouts::admin', ['title' => 'Profil'])] class extends Component
     {
         abort_unless(in_array($locale, ['fr', 'en']), 400);
         session()->put('locale', $locale);
-        $this->redirectRoute('profile');
+        app()->setLocale($locale);
     }
 };
 

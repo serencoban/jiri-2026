@@ -15,11 +15,7 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!session()->has('locale')) {
-            session()->put('locale', $request->getPreferredLanguage(['fr', 'en']));
-        }
-        app()->setLocale(session()->get('locale'));
-
+        app()->setLocale(session('locale', config('app.locale')));
         return $next($request);
     }
 }
