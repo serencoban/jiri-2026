@@ -5,6 +5,7 @@ use App\Models\Jiri;
 use App\Models\Project;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 new class extends Component {
 
@@ -21,6 +22,12 @@ new class extends Component {
     #[On('open-delete-item')]
     public function open(string $type, string $id): void
     {
+        abort_unless(isset(self::MAP[$type]), 400);
+
+        $modelClass = self::MAP[$type];
+        $item = $modelClass::findOrFail($id);
+        Gate::authorize('delete', $item);
+
         $this->type = $type;
         $this->id = $id;
         $this->open = true;
@@ -33,8 +40,10 @@ new class extends Component {
 
     public function delete(): void // Méthode appelée par Livewire quand on fait wire:click="delete"
     {
+        abort_unless(isset(self::MAP[$this->type]), 400);
         $modelClass = self::MAP[$this->type]; // On regarde dans MAP quelle classe correspond au type reçu.
-        $item = $modelClass::where('user_id', auth()->id())->findOrFail($this->id); // On utilise la classe récupérée pour chercher l'élément en DB.
+        $item = $modelClass::findOrFail($this->id);// On utilise la classe récupérée pour chercher l'élément en DB.
+        Gate::authorize('delete', $item);
         $item->delete();  // Supprime l'élément trouvé dans la base de données.
         $this->close();
         $this->dispatch('item-deleted');
@@ -42,6 +51,8 @@ new class extends Component {
 
     public function edit(): void
     {
+
+        abort_unless(isset(self::MAP[$this->type]), 400);
         $this->dispatch('open-edit-' . $this->type, id: $this->id);
     }
 };
