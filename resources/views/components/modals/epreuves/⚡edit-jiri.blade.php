@@ -2,6 +2,7 @@
 
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 new class extends Component
 {
@@ -16,7 +17,8 @@ new class extends Component
     #[On('open-edit-jiri')]
     public function open(string $id): void
     {
-        $jiri = auth()->user()->jiris()->findOrFail($id);
+        $jiri = Jiri::findOrFail($id);
+        Gate::authorize('update', $jiri);
 
         $this->jiriId = $jiri->id;
         $this->name = $jiri->name;
@@ -34,6 +36,9 @@ new class extends Component
 
     public function submit(): void
     {
+        $jiri = Jiri::findOrFail($this->jiriId);
+        Gate::authorize('update', $jiri);
+
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'date' => ['required', 'date_format:Y-m-d'],
@@ -41,7 +46,20 @@ new class extends Component
             'endsAt' => ['required', 'date_format:H:i', 'after:beginsAt'],
         ]);
 
-        $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
+        $slug = $jiri->slug;
+
+        if ($jiri->name !== $this->name) {
+            $baseSlug = Str::slug($this->name);
+            $slug = $baseSlug;
+            $number = 2;
+
+            while (Jiri::where('slug', $slug)
+                ->where('id', '!=', $jiri->id)
+                ->exists()) {
+                $slug = $baseSlug . '-' . $number;
+                $number++;
+            }
+        }
 
         $jiri->update([
             'name' => $this->name,
