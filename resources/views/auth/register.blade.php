@@ -14,14 +14,14 @@
         >
             <x-generic.form.input
                 label="Nom"
-                name="name"
-                placeholder="ex : Doe"
+                name="lastname"
+                placeholder="ex : Parker"
             />
 
             <x-generic.form.input
                 label="Prénom"
-                name="prenom"
-                placeholder="ex : Jane"
+                name="firstname"
+                placeholder="ex : Peter"
             />
 
             <x-generic.form.input

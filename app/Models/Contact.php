@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 #[Fillable(['firstname', 'lastname', 'email', 'image', 'user_id', 'slug'])]
 class Contact extends Model
@@ -49,5 +50,25 @@ class Contact extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Contact $contact) {
+            if (!empty($contact->slug)) {
+                return;
+            }
+
+            $baseSlug = Str::slug($contact->firstname . ' ' . $contact->lastname) ?: 'contact';
+            $slug = $baseSlug;
+            $number = 2;
+
+            while (Contact::where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $number;
+                $number++;
+            }
+
+            $contact->slug = $slug;
+        });
     }
 }

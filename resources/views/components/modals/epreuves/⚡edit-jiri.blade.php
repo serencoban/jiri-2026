@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\Jiri;
-use Illuminate\Support\Str;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -45,27 +43,11 @@ new class extends Component
 
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
-        $slug = $jiri->slug;
-
-        if ($jiri->name !== $this->name) {
-            $baseSlug = Str::slug($this->name);
-            $slug = $baseSlug;
-            $number = 2;
-
-            while (Jiri::where('slug', $slug)
-                ->where('id', '!=', $jiri->id)
-                ->exists()) {
-                $slug = $baseSlug . '-' . $number;
-                $number++;
-            }
-        }
-
         $jiri->update([
             'name' => $this->name,
             'date' => $this->date,
             'begins_at' => $this->beginsAt,
             'ends_at' => $this->endsAt,
-            'slug' => $slug,
         ]);
 
         $this->close();
