@@ -13,7 +13,7 @@ class JiriPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -29,7 +29,7 @@ class JiriPolicy
      */
     public function create(User $user): bool
     {
-        return $jiri->user_id === $user->id;
+        return true;
     }
 
     /**

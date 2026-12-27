@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 new class extends Component
 {
@@ -31,6 +32,7 @@ new class extends Component
     #[On('open-add-jiri')]
     public function open(): void
     {
+        Gate::authorize('create', Jiri::class);
         $this->open = true;
     }
 
@@ -111,6 +113,7 @@ new class extends Component
 
     public function submit(): void
     {
+        Gate::authorize('create', Jiri::class);
         $this->validate($this->detailsRules());
         $this->validate([
             'selectedEvaluators' => ['array'],

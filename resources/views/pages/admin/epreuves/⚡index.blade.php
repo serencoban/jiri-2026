@@ -5,6 +5,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
+use App\Models\Jiri;
+use Illuminate\Support\Facades\Gate;
 
 new #[Layout('layouts::admin', ['title' => 'title.epreuvess'])] class extends Component
 {
@@ -20,6 +22,7 @@ new #[Layout('layouts::admin', ['title' => 'title.epreuvess'])] class extends Co
     #[Computed]
     public function jiris()
     {
+        Gate::authorize('viewAny', Jiri::class);
         return auth()
             ->user()
             ->jiris()

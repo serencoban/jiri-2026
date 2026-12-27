@@ -12,6 +12,7 @@ use App\Mail\Invitation;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 new #[Layout('layouts::admin')] class extends Component {
 
@@ -22,7 +23,8 @@ new #[Layout('layouts::admin')] class extends Component {
 
     public function mount(Jiri $jiri): void
     {
-        $this->jiri = auth()->user()->jiris()->findOrFail($jiri->id);
+        Gate::authorize('view', $jiri);
+        $this->jiri = $jiri;
     }
 
     #[On('contact-added')]
@@ -32,6 +34,7 @@ new #[Layout('layouts::admin')] class extends Component {
     #[On('assignment-updated')]
     public function refreshJiri(): void
     {
+        Gate::authorize('view', $this->jiri);
         $this->jiri->refresh();
         $this->jiri->unsetRelations();
         unset($this->evaluated, $this->evaluators, $this->projects, $this->evaluations, $this->evaluatedCountByEvaluator, $this->evaluatorCountByEvaluated, $this->studentCount, $this->evaluatorCount);
@@ -86,25 +89,24 @@ new #[Layout('layouts::admin')] class extends Component {
 
     public function sendInvitations(): void
     {
-        // On recup le jiri en question
-        $jiri = auth()->user()->jiris()->findOrFail($this->jiri->id);
+        $jiri = Jiri::findOrFail($this->jiri->id);
+        Gate::authorize('update', $jiri);
+        abort_unless(in_array($jiri->status, ['upcoming', 'ongoing']), 403);
 
-        //on recup les evaluateurs du jiri en questoins
+        // On récupère les évaluateurs du jiri
         $attendances = Attendance::query()
             ->with('contact')
             ->where('jiri_id', $jiri->id)
             ->where('role', EnumsAttendanceRole::Evaluator->value)
             ->get();
 
-        //si pas d'évaluateurs, on envoie pas
+        // Si pas d'évaluateurs, on n'envoie pas
         if ($attendances->isEmpty()) {
             $this->dispatch('toast', message: 'Aucun évaluateur à inviter.', type: 'error');
             return;
         }
 
-        abort_unless(in_array($jiri->status, ['upcoming', 'ongoing']), 403);
-
-        // ici on y ajoute un token  a chaque evaluateur
+        // On ajoute un token à chaque évaluateur
         foreach ($attendances as $attendance) {
             $token = $attendance->token ?? (string) Str::uuid();
 
@@ -112,7 +114,7 @@ new #[Layout('layouts::admin')] class extends Component {
                 ->where('jiri_id', $attendance->jiri_id)
                 ->where('contact_id', $attendance->contact_id)
                 ->where('role', EnumsAttendanceRole::Evaluator->value)
-                ->update(['token' => $token,]);
+                ->update(['token' => $token]);
 
             Mail::to($attendance->contact->email)
                 ->queue(new Invitation(
@@ -128,46 +130,45 @@ new #[Layout('layouts::admin')] class extends Component {
 
         $this->jiri->refresh();
         $this->dispatch('toast', message: 'Les invitations ont été mises en file d’attente.', type: 'success');
-
     }
 
     public function pause(): void
     {
-        $updated = auth()->user()->jiris()
+        Gate::authorize('update', $this->jiri);
+
+        $updated = Jiri::query()
             ->whereKey($this->jiri->id)
             ->where('status', 'ongoing')
             ->update(['status' => 'paused']);
 
         abort_unless($updated, 403);
-
         $this->refreshJiri();
-
         $this->dispatch('toast', message: 'L’épreuve a été mise en pause.', type: 'success');
     }
 
     public function resume(): void
     {
-        $updated = auth()->user()->jiris()
+        Gate::authorize('update', $this->jiri);
+
+        $updated = Jiri::query()
             ->whereKey($this->jiri->id)
             ->where('status', 'paused')
             ->update(['status' => 'ongoing']);
 
         abort_unless($updated, 403);
-
         $this->refreshJiri();
-
         $this->dispatch('toast', message: 'L’épreuve a repris.', type: 'success');
     }
 
     public function finish(): void
     {
         DB::transaction(function () {
-            $jiri = auth()->user()->jiris()
+            $jiri = Jiri::query()
                 ->lockForUpdate()
                 ->findOrFail($this->jiri->id);
 
+            Gate::authorize('update', $jiri);
             abort_unless(in_array($jiri->status, ['ongoing', 'paused']), 403);
-
             Evaluation::query()
                 ->where('jiri_id', $jiri->id)
                 ->whereNull('submitted_at')
@@ -177,7 +178,6 @@ new #[Layout('layouts::admin')] class extends Component {
         });
 
         $this->refreshJiri();
-
         $this->dispatch('toast', message: 'L’épreuve a été clôturée.', type: 'success');
     }
 
