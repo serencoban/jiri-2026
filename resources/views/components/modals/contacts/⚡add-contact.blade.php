@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Contact;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -76,16 +75,6 @@ new class extends Component
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=6000,max_height=6000',
         ]);
 
-        $baseSlug = Str::slug($this->firstname . ' ' . $this->lastname);
-        $slug = $baseSlug;
-        $number = 2;
-
-        while (Contact::where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $number;
-            $number++;
-        }
-
-        $validated['slug'] = $slug;
         $validated['image'] = $this->image ? $this->processAvatar() : null;
 
         auth()->user()->contacts()->create($validated);

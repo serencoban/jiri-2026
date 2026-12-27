@@ -1,9 +1,7 @@
 <?php
 
 use App\Enums\EnumsAttendanceRole;
-use App\Models\Jiri;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -147,15 +145,13 @@ new class extends Component
         }
 
         DB::transaction(function () use ($projects) {
-            $baseSlug = Str::slug($this->name);
-            $slug = $baseSlug;
-            $number = 2;
-            while (Jiri::where('slug', $slug)->exists()) {
-                $slug = $baseSlug . '-' . $number;
-                $number++;
-            }
-
-            $jiri = auth()->user()->jiris()->create(['name' => $this->name, 'date' => $this->date, 'begins_at' => $this->beginsAt, 'ends_at' => $this->endsAt, 'status' => 'upcoming', 'slug' => $slug,]);
+            $jiri = auth()->user()->jiris()->create([
+                'name' => $this->name,
+                'date' => $this->date,
+                'begins_at' => $this->beginsAt,
+                'ends_at' => $this->endsAt,
+                'status' => 'upcoming',
+            ]);
 
             $evaluators = [];
             foreach ($this->selectedEvaluators as $contactId) {

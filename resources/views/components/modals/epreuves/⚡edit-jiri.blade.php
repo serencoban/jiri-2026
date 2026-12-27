@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\Jiri;
-use Illuminate\Support\Str;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Illuminate\Support\Facades\Gate;
@@ -68,7 +66,6 @@ new class extends Component
             'date' => $this->date,
             'begins_at' => $this->beginsAt,
             'ends_at' => $this->endsAt,
-            'slug' => $slug,
         ]);
 
         $this->close();
