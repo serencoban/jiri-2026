@@ -64,4 +64,6 @@ return[
     'archived_contacts' => 'Archivés',
     'contact_archived' => 'Contact archivé avec succès.',
     'contact_restored' => 'Contact restauré avec succès.',
+    'cannot_delete_personal_contact' => 'Vous ne pouvez pas supprimer votre contact personnel.',
+    'cannot_delete_assigned_contact' => 'Ce contact est associé à une épreuve. Vous pouvez toutefois l’archiver.',
 ];
