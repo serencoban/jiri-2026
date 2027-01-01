@@ -60,4 +60,8 @@ return [
     'search_jiri' => 'Search for a jiri...',
     'search_evaluator' => 'Search for an evaluator...',
     'confirm_finish_jiri' => 'Are you sure you want to close this evaluation session? This action is irreversible.',
+    'active_contacts' => 'Active',
+    'archived_contacts' => 'Archived',
+    'contact_archived' => 'Contact archived successfully.',
+    'contact_restored' => 'Contact restored successfully.',
 ];

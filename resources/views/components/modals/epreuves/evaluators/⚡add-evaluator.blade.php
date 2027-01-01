@@ -1,8 +1,6 @@
 <?php
 
 use App\Enums\EnumsAttendanceRole;
-use App\Models\Contact;
-use App\Models\Jiri;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -32,6 +30,7 @@ new class extends Component {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
         return auth()->user()->contacts()
+            ->whereNull('archived_at')
             ->whereNotIn('contacts.id', $jiri->contacts()->pluck('contacts.id'))
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
@@ -49,6 +48,7 @@ new class extends Component {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
         $availableContacts = auth()->user()->contacts()
+            ->whereNull('archived_at')
             ->whereIn('contacts.id', $this->selectedContacts)
             ->whereNotIn('contacts.id', $jiri->contacts()->pluck('contacts.id'))
             ->get();
@@ -82,7 +82,7 @@ new class extends Component {
         @forelse ($this->contacts as $contact)
             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 p-3 transition hover:bg-light-white">
                 <input type="checkbox" wire:model.live="selectedContacts" value="{{ $contact->id }}">
-                <img src="{{ asset('storage/' . $contact->image) }}" alt="Photo de {{ $contact->firstname }} {{ $contact->lastname }}" class="h-10 w-10 rounded-full object-cover">
+                <x-generic.avatar :image="$contact->image" size="medium" class="h-10 w-10"/>
                 <div class="min-w-0">
                     <span class="block font-medium">{{ $contact->firstname }} {{ $contact->lastname }}</span>
                     <span class="block truncate text-sm text-text-light">{{ $contact->email }}</span>

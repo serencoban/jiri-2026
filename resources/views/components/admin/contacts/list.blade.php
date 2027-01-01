@@ -10,10 +10,11 @@
             :lastname="$contact->lastname"
             :email="$contact->email"
             :image="$contact->image"
+            :archived-at="$contact->archived_at"
         />
     @empty
         <div class="p-8 text-center border border-neutral-200 rounded-2xl md:table-row">
-            <p class="text-text-light">{{__('unavailable.contact_notfound')}}</p>
+            <p class="text-text-light">{{ __('unavailable.contact_notfound') }}</p>
         </div>
     @endforelse
 </div>
