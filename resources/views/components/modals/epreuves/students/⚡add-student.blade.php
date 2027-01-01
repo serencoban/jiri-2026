@@ -34,6 +34,7 @@ new class extends Component {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
         return auth()->user()->contacts()
+            ->whereNull('archived_at')
             ->whereNotIn('contacts.id', $jiri->contacts()->pluck('contacts.id'))
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
@@ -52,6 +53,7 @@ new class extends Component {
         $jiri = auth()->user()->jiris()->findOrFail($this->jiriId);
 
         $availableContacts = auth()->user()->contacts()
+            ->whereNull('archived_at')
             ->whereIn('contacts.id', $this->selectedContacts)
             ->whereNotIn('contacts.id', $jiri->contacts()->pluck('contacts.id'))
             ->get();

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EnumsAttendanceRole;
+use App\Models\Jiri;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -8,8 +9,7 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 use Illuminate\Support\Facades\Gate;
 
-new class extends Component
-{
+new class extends Component {
     public bool $open = false;
     public int $step = 1;
 
@@ -70,6 +70,7 @@ new class extends Component
     private function contacts(string $search, array $excluded)
     {
         return auth()->user()->contacts()
+            ->whereNull('archived_at')
             ->whereNotIn('id', $excluded)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
@@ -115,11 +116,22 @@ new class extends Component
         $this->validate($this->detailsRules());
         $this->validate([
             'selectedEvaluators' => ['array'],
-            'selectedEvaluators.*' => ['uuid', Rule::exists('contacts', 'id')->where('user_id', auth()->id()),],
+            'selectedEvaluators.*' => ['uuid',
+                Rule::exists('contacts', 'id')
+                    ->where('user_id', auth()->id())
+                    ->whereNull('archived_at'),
+            ],
             'selectedStudents' => ['array'],
-            'selectedStudents.*' => ['uuid', Rule::exists('contacts', 'id')->where('user_id', auth()->id()),],
+            'selectedStudents.*' => ['uuid',
+                Rule::exists('contacts', 'id')
+                    ->where('user_id', auth()->id())
+                    ->whereNull('archived_at'),
+            ],
             'selectedProjects' => ['array'],
-            'selectedProjects.*' => ['uuid', Rule::exists('projects', 'id')->where('user_id', auth()->id()),],
+            'selectedProjects.*' => ['uuid',
+                Rule::exists('projects', 'id')
+                    ->where('user_id', auth()->id()),
+            ],
             'projectWeights' => ['array'],
         ]);
 
@@ -195,20 +207,26 @@ new class extends Component
                 @endif
             </h2>
         </div>
-        <button type="button" wire:click="close" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900" aria-label="Fermer">✕</button>
+        <button type="button" wire:click="close"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-light transition hover:bg-neutral-100 hover:text-neutral-900"
+                aria-label="Fermer">✕
+        </button>
     </div>
 
     <div class="mb-6">
-        <x-modals.steps :current-step="$step" />
+        <x-modals.steps :current-step="$step"/>
     </div>
 
     @if ($step === 1)
         <div class="space-y-5">
-            <x-generic.form.input label="Nom de l'épreuve" name="name" id="jiri-name" placeholder="Design Web - Juin 2027" wire:model="name"/>
+            <x-generic.form.input label="Nom de l'épreuve" name="name" id="jiri-name"
+                                  placeholder="Design Web - Juin 2027" wire:model="name"/>
             <x-generic.form.input label="Date" name="date" id="jiri-date" type="date" wire:model="date"/>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <x-generic.form.input label="Heure de début" name="beginsAt" id="jiri-begins-at" type="time" wire:model="beginsAt"/>
-                <x-generic.form.input label="Heure de fin" name="endsAt" id="jiri-ends-at" type="time" wire:model="endsAt"/>
+                <x-generic.form.input label="Heure de début" name="beginsAt" id="jiri-begins-at" type="time"
+                                      wire:model="beginsAt"/>
+                <x-generic.form.input label="Heure de fin" name="endsAt" id="jiri-ends-at" type="time"
+                                      wire:model="endsAt"/>
             </div>
         </div>
     @endif
@@ -234,17 +252,19 @@ new class extends Component
     @if ($step === 4)
         <div>
             <div class="mb-5">
-                <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="projectSearch" />
+                <x-generic.table.table-filter.search-input wire:model.live.debounce.300ms="projectSearch"/>
             </div>
             <div class="mb-4 flex items-center justify-between gap-4">
                 <span class="text-sm text-text-light">{{ __('text.select_projects') }}</span>
-                <span class="shrink-0 text-sm font-medium">{{ __('text.selected_count', ['count' => count($selectedProjects)]) }}</span>
+                <span
+                    class="shrink-0 text-sm font-medium">{{ __('text.selected_count', ['count' => count($selectedProjects)]) }}</span>
             </div>
             <div class="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
                 @forelse ($this->projects as $project)
                     <div wire:key="project-{{ $project->id }}" class="rounded-xl border border-neutral-200 p-4">
                         <label class="flex cursor-pointer items-start gap-3">
-                            <input type="checkbox" wire:model.live="selectedProjects" value="{{ $project->id }}" class="mt-1 h-4 w-4 shrink-0">
+                            <input type="checkbox" wire:model.live="selectedProjects" value="{{ $project->id }}"
+                                   class="mt-1 h-4 w-4 shrink-0">
                             <div class="min-w-0 flex-1">
                                 <span class="block font-medium">{{ $project->name }}</span>
                                 @if ($project->description)
@@ -254,9 +274,13 @@ new class extends Component
                         </label>
                         @if (in_array($project->id, $selectedProjects))
                             <div class="mt-4 border-t border-neutral-100 pt-4">
-                                <label for="weight-{{ $project->id }}" class="mb-2 block text-sm text-text-light">{{ __('title.weighting') }}</label>
+                                <label for="weight-{{ $project->id }}"
+                                       class="mb-2 block text-sm text-text-light">{{ __('title.weighting') }}</label>
                                 <div class="flex items-center gap-2">
-                                    <input id="weight-{{ $project->id }}" type="number" min="1" max="100" wire:model="projectWeights.{{ $project->id }}" class="w-24 rounded-lg border border-neutral-200 px-3 py-2 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10" placeholder="{{ __('text.weight_placeholder') }}">
+                                    <input id="weight-{{ $project->id }}" type="number" min="1" max="100"
+                                           wire:model="projectWeights.{{ $project->id }}"
+                                           class="w-24 rounded-lg border border-neutral-200 px-3 py-2 outline-none transition focus:border-main-red focus:ring-2 focus:ring-main-red/10"
+                                           placeholder="{{ __('text.weight_placeholder') }}">
                                     <span class="text-sm text-text-light">%</span>
                                 </div>
                                 @error('projectWeights.' . $project->id)
@@ -277,12 +301,15 @@ new class extends Component
     @endif
     <div class="mt-6 flex items-center gap-3 pt-5">
         @if ($step > 1)
-            <button type="button" wire:click="previousStep" class="btn-sec flex-1 sm:flex-none">{{ __('actions.back') }}</button>
+            <button type="button" wire:click="previousStep"
+                    class="btn-sec flex-1 sm:flex-none">{{ __('actions.back') }}</button>
         @endif
         @if ($step < 4)
-            <button type="button" wire:click="nextStep" class="btn-main flex-1 sm:ml-auto sm:flex-none">{{ __('actions.next') }}</button>
+            <button type="button" wire:click="nextStep"
+                    class="btn-main flex-1 sm:ml-auto sm:flex-none">{{ __('actions.next') }}</button>
         @else
-            <button type="button" wire:click="submit" wire:loading.attr="disabled" class="btn-main flex-1 sm:ml-auto sm:flex-none">
+            <button type="button" wire:click="submit" wire:loading.attr="disabled"
+                    class="btn-main flex-1 sm:ml-auto sm:flex-none">
                 <span wire:loading.remove wire:target="submit">{{ __('actions.create_jiri') }}</span>
                 <span wire:loading wire:target="submit">{{ __('text.creating') }}</span>
             </button>

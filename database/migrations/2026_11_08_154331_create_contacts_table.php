@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('image')->nullable();
             $table->string('slug')->unique();
+            $table->timestamp('archived_at')->nullable();
             $table->timestamps();
         });
     }

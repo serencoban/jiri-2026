@@ -12,4 +12,5 @@ return [
     'email' => 'Email',
     'photo' => 'Photo',
     'name' => 'Name',
+    'archive' => 'Archiving',
 ];

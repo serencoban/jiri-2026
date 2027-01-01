@@ -63,5 +63,7 @@ return [
     'edit_pfp' => 'Edit profile picture',
     'summary' => 'Summary',
     'view_summary' => 'View the summary',
+    'archive' => 'Archive',
+    'restore' => 'Restore',
 
 ];

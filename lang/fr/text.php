@@ -60,4 +60,8 @@ return[
     'search_jiri' => 'Rechercher un jiri...',
     'search_evaluator' => 'Rechercher un évaluateur...',
     'confirm_finish_jiri' => 'Voulez-vous vraiment clôturer cette épreuve ? Cette action est définitive.',
+    'active_contacts' => 'Actifs',
+    'archived_contacts' => 'Archivés',
+    'contact_archived' => 'Contact archivé avec succès.',
+    'contact_restored' => 'Contact restauré avec succès.',
 ];

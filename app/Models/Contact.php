@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['firstname', 'lastname', 'email', 'image', 'user_id', 'slug'])]
+#[Fillable(['firstname', 'lastname', 'email', 'image', 'user_id', 'slug', 'archived_at'])]
 class Contact extends Model
 {
     use HasUuids, HasFactory;

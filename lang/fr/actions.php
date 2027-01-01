@@ -63,4 +63,6 @@ return [
     'edit_pfp' => 'Modifier la photo de profil',
     'summary' => 'Récapitulatif',
     'view_summary' => 'Aller vers le récapitulatif',
+    'archive' => 'Archiver',
+    'restore' => 'Restaurer',
 ];
