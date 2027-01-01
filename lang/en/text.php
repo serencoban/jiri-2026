@@ -64,4 +64,6 @@ return [
     'archived_contacts' => 'Archived',
     'contact_archived' => 'Contact archived successfully.',
     'contact_restored' => 'Contact restored successfully.',
+    'cannot_delete_personal_contact' => 'You cannot delete your personal contact.',
+    'cannot_delete_assigned_contact' => 'This contact is associated with an evaluation session. You can archive it instead.',
 ];

@@ -26,7 +26,9 @@ new class extends Component {
 
         $modelClass = self::MAP[$type];
         $item = $modelClass::findOrFail($id);
-        Gate::authorize('delete', $item);
+        if (!$this->canDelete($item)) {
+            return;
+        }
 
         $this->type = $type;
         $this->id = $id;
@@ -41,17 +43,42 @@ new class extends Component {
     public function delete(): void // Méthode appelée par Livewire quand on fait wire:click="delete"
     {
         abort_unless(isset(self::MAP[$this->type]), 400);
+
         $modelClass = self::MAP[$this->type]; // On regarde dans MAP quelle classe correspond au type reçu.
         $item = $modelClass::findOrFail($this->id);// On utilise la classe récupérée pour chercher l'élément en DB.
-        Gate::authorize('delete', $item);
+
+        if (!$this->canDelete($item)) {
+            $this->close();
+            return;
+        }
+
         $item->delete();  // Supprime l'élément trouvé dans la base de données.
         $this->close();
         $this->dispatch('item-deleted');
     }
 
+    private function canDelete($item): bool
+    {
+        $response = Gate::inspect('delete', $item);
+
+        if ($response->allowed()) {
+            return true;
+        }
+
+        if ($response->message()) {
+            $this->dispatch('toast',
+                message: $response->message(),
+                type: 'error'
+            );
+
+            return false;
+        }
+
+        abort(403);
+    }
+
     public function edit(): void
     {
-
         abort_unless(isset(self::MAP[$this->type]), 400);
         $this->dispatch('open-edit-' . $this->type, id: $this->id);
     }
